@@ -4,12 +4,14 @@ namespace App\Entity;
 
 use App\Repository\UsersRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: UsersRepository::class)]
-class Users
+class Users implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -73,9 +75,11 @@ class Users
     #[ORM\Column(length: 100)]
     private ?string $LieuDuplicateCin = null;
 
-    // Gestion de la photo utilisateur avec VichUploader
+    // ==========================================
+    // PHOTO UTILISATEUR - VICH UPLOADER
+    // ==========================================
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $PhotoUser = null;
 
     #[Vich\UploadableField(
@@ -87,7 +91,11 @@ class Users
     #[ORM\Column(nullable: true)]
     private ?\DateTime $updatedAt = null;
 
-    #[ORM\Column(length: 255)]
+    // ==========================================
+    // INFORMATIONS DE CONNEXION
+    // ==========================================
+
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $EmailUser = null;
 
     #[ORM\Column(length: 255)]
@@ -97,13 +105,39 @@ class Users
     private ?string $Motpasse = null;
 
     #[ORM\Column(type: 'json')]
-    private ?array  $Roles = [];    
+    private array $Roles = [];
 
+    // ==========================================
+    // AUTHENTIFICATION SYMFONY
+    // ==========================================
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->EmailUser;
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->Motpasse;
+    }
+
+    public function eraseCredentials(): void
+    {
+        // Effacer les données temporaires sensibles si nécessaire
+    }
+
+    // ==========================================
+    // IDENTIFIANT
+    // ==========================================
 
     public function getId(): ?int
     {
         return $this->id;
     }
+
+    // ==========================================
+    // NOM ET PRENOM
+    // ==========================================
 
     public function getNom(): ?string
     {
@@ -126,6 +160,10 @@ class Users
         $this->Prenom = $Prenom;
         return $this;
     }
+
+    // ==========================================
+    // DATE ET LIEU DE NAISSANCE
+    // ==========================================
 
     public function getDateNaiss(): ?\DateTime
     {
@@ -159,6 +197,10 @@ class Users
         $this->VilleNais = $VilleNais;
         return $this;
     }
+
+    // ==========================================
+    // CARTE D'IDENTITE NATIONALE
+    // ==========================================
 
     public function getCinusers(): ?string
     {
@@ -204,6 +246,10 @@ class Users
         return $this;
     }
 
+    // ==========================================
+    // ADRESSE UTILISATEUR
+    // ==========================================
+
     public function getAdresseUser(): ?string
     {
         return $this->AdresseUser;
@@ -248,6 +294,10 @@ class Users
         return $this;
     }
 
+    // ==========================================
+    // PROFESSION ET PARENTS
+    // ==========================================
+
     public function getProfessionUser(): ?string
     {
         return $this->ProfessionUser;
@@ -280,6 +330,10 @@ class Users
         $this->MereUser = $MereUser;
         return $this;
     }
+
+    // ==========================================
+    // DUPLICATA CIN
+    // ==========================================
 
     public function isDuplicateCin(): ?bool
     {
@@ -314,7 +368,9 @@ class Users
         return $this;
     }
 
-    // Getters et setters de la photo utilisateur
+    // ==========================================
+    // PHOTO UTILISATEUR
+    // ==========================================
 
     public function getPhotoUser(): ?string
     {
@@ -348,6 +404,10 @@ class Users
         return $this->updatedAt;
     }
 
+    // ==========================================
+    // EMAIL UTILISATEUR
+    // ==========================================
+
     public function getEmailUser(): ?string
     {
         return $this->EmailUser;
@@ -358,6 +418,10 @@ class Users
         $this->EmailUser = $EmailUser;
         return $this;
     }
+
+    // ==========================================
+    // CONTACT UTILISATEUR
+    // ==========================================
 
     public function getContactUser(): ?string
     {
@@ -370,6 +434,10 @@ class Users
         return $this;
     }
 
+    // ==========================================
+    // MOT DE PASSE
+    // ==========================================
+
     public function getMotpasse(): ?string
     {
         return $this->Motpasse;
@@ -381,19 +449,22 @@ class Users
         return $this;
     }
 
-   public function getRoles(): array
-{
-    $roles = $this->Roles;
-    // Chaque utilisateur possède au minimum le rôle ROLE_USER
-    //$roles[] = 'ROLE_USER';
+    // ==========================================
+    // GESTION DES ROLES
+    // ==========================================
 
-    return array_unique($roles);
-}
+    public function getRoles(): array
+    {
+        $roles = $this->Roles;
+        $roles[] = 'ROLE_USER';
 
-public function setRoles(array $Roles): static
-{
-    $this->Roles = $Roles;
+        return array_unique($roles);
+    }
 
-    return $this;
-}
+    public function setRoles(array $Roles): static
+    {
+        $this->Roles = $Roles;
+
+        return $this;
+    }
 }
