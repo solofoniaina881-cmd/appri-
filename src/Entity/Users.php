@@ -4,7 +4,10 @@ namespace App\Entity;
 
 use App\Repository\UsersRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
+#[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: UsersRepository::class)]
 class Users
 {
@@ -70,8 +73,19 @@ class Users
     #[ORM\Column(length: 100)]
     private ?string $LieuDuplicateCin = null;
 
+    // Gestion de la photo utilisateur avec VichUploader
+
     #[ORM\Column(length: 255)]
     private ?string $PhotoUser = null;
+
+    #[Vich\UploadableField(
+        mapping: 'destinations',
+        fileNameProperty: 'PhotoUser'
+    )]
+    private ?File $imageFile = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTime $updatedAt = null;
 
     #[ORM\Column(length: 255)]
     private ?string $EmailUser = null;
@@ -84,6 +98,7 @@ class Users
 
     #[ORM\Column(length: 255)]
     private ?string $Roles = null;
+
 
     public function getId(): ?int
     {
@@ -98,7 +113,6 @@ class Users
     public function setNom(string $Nom): static
     {
         $this->Nom = $Nom;
-
         return $this;
     }
 
@@ -110,7 +124,6 @@ class Users
     public function setPrenom(?string $Prenom): static
     {
         $this->Prenom = $Prenom;
-
         return $this;
     }
 
@@ -122,7 +135,6 @@ class Users
     public function setDateNaiss(\DateTime $DateNaiss): static
     {
         $this->DateNaiss = $DateNaiss;
-
         return $this;
     }
 
@@ -134,7 +146,6 @@ class Users
     public function setLieuNaiss(string $LieuNaiss): static
     {
         $this->LieuNaiss = $LieuNaiss;
-
         return $this;
     }
 
@@ -146,7 +157,6 @@ class Users
     public function setVilleNais(string $VilleNais): static
     {
         $this->VilleNais = $VilleNais;
-
         return $this;
     }
 
@@ -158,7 +168,6 @@ class Users
     public function setCinusers(?string $Cinusers): static
     {
         $this->Cinusers = $Cinusers;
-
         return $this;
     }
 
@@ -170,7 +179,6 @@ class Users
     public function setLieuCin(string $LieuCin): static
     {
         $this->LieuCin = $LieuCin;
-
         return $this;
     }
 
@@ -182,7 +190,6 @@ class Users
     public function setDateCin(\DateTime $DateCin): static
     {
         $this->DateCin = $DateCin;
-
         return $this;
     }
 
@@ -194,7 +201,6 @@ class Users
     public function setDateDelivranceCin(\DateTime $DateDelivranceCin): static
     {
         $this->DateDelivranceCin = $DateDelivranceCin;
-
         return $this;
     }
 
@@ -206,7 +212,6 @@ class Users
     public function setAdresseUser(string $AdresseUser): static
     {
         $this->AdresseUser = $AdresseUser;
-
         return $this;
     }
 
@@ -218,7 +223,6 @@ class Users
     public function setVilleUser(string $VilleUser): static
     {
         $this->VilleUser = $VilleUser;
-
         return $this;
     }
 
@@ -230,7 +234,6 @@ class Users
     public function setDistrictUser(string $DistrictUser): static
     {
         $this->DistrictUser = $DistrictUser;
-
         return $this;
     }
 
@@ -242,7 +245,6 @@ class Users
     public function setArondisementUser(string $ArondisementUser): static
     {
         $this->ArondisementUser = $ArondisementUser;
-
         return $this;
     }
 
@@ -254,7 +256,6 @@ class Users
     public function setProfessionUser(string $ProfessionUser): static
     {
         $this->ProfessionUser = $ProfessionUser;
-
         return $this;
     }
 
@@ -266,7 +267,6 @@ class Users
     public function setPereUser(string $PereUser): static
     {
         $this->PereUser = $PereUser;
-
         return $this;
     }
 
@@ -278,7 +278,6 @@ class Users
     public function setMereUser(string $MereUser): static
     {
         $this->MereUser = $MereUser;
-
         return $this;
     }
 
@@ -290,7 +289,6 @@ class Users
     public function setDuplicateCin(bool $DuplicateCin): static
     {
         $this->DuplicateCin = $DuplicateCin;
-
         return $this;
     }
 
@@ -302,7 +300,6 @@ class Users
     public function setDateDuplicate(\DateTime $DateDuplicate): static
     {
         $this->DateDuplicate = $DateDuplicate;
-
         return $this;
     }
 
@@ -314,20 +311,41 @@ class Users
     public function setLieuDuplicateCin(string $LieuDuplicateCin): static
     {
         $this->LieuDuplicateCin = $LieuDuplicateCin;
-
         return $this;
     }
+
+    // Getters et setters de la photo utilisateur
 
     public function getPhotoUser(): ?string
     {
         return $this->PhotoUser;
     }
 
-    public function setPhotoUser(string $PhotoUser): static
+    public function setPhotoUser(?string $PhotoUser): static
     {
         $this->PhotoUser = $PhotoUser;
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile !== null) {
+            $this->updatedAt = new \DateTime();
+        }
 
         return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTime
+    {
+        return $this->updatedAt;
     }
 
     public function getEmailUser(): ?string
@@ -338,7 +356,6 @@ class Users
     public function setEmailUser(string $EmailUser): static
     {
         $this->EmailUser = $EmailUser;
-
         return $this;
     }
 
@@ -350,7 +367,6 @@ class Users
     public function setContactUser(string $ContactUser): static
     {
         $this->ContactUser = $ContactUser;
-
         return $this;
     }
 
@@ -362,7 +378,6 @@ class Users
     public function setMotpasse(string $Motpasse): static
     {
         $this->Motpasse = $Motpasse;
-
         return $this;
     }
 
@@ -374,7 +389,6 @@ class Users
     public function setRoles(string $Roles): static
     {
         $this->Roles = $Roles;
-
         return $this;
     }
 }
