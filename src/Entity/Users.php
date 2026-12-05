@@ -96,8 +96,8 @@ class Users
     #[ORM\Column(length: 255)]
     private ?string $Motpasse = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $Roles = null;
+    #[ORM\Column(type: 'json')]
+    private ?array  $Roles = [];    
 
 
     public function getId(): ?int
@@ -381,14 +381,19 @@ class Users
         return $this;
     }
 
-    public function getRoles(): ?string
-    {
-        return $this->Roles;
-    }
+   public function getRoles(): array
+{
+    $roles = $this->Roles;
+    // Chaque utilisateur possède au minimum le rôle ROLE_USER
+    //$roles[] = 'ROLE_USER';
 
-    public function setRoles(string $Roles): static
-    {
-        $this->Roles = $Roles;
-        return $this;
-    }
+    return array_unique($roles);
+}
+
+public function setRoles(array $Roles): static
+{
+    $this->Roles = $Roles;
+
+    return $this;
+}
 }
