@@ -8,6 +8,11 @@
     {{ form_errors(registrationForm) }}
 
     {{ form_start(registrationForm) }}
+        {{ form_row(registrationForm.Nom) }}
+        {{ form_row(registrationForm.Prenom) }}
+        {{ form_row(registrationForm.DateNaiss) }}
+        {{ form_row(registrationForm.LieuNaiss) }}
+        {{ form_row(registrationForm.VilleNais) }}
         {{ form_row(registrationForm.EmailUser) }}
         {{ form_row(registrationForm.plainPassword, {
             label: 'Password'
@@ -15,5 +20,6 @@
         {{ form_row(registrationForm.agreeTerms) }}
 
         <button type="submit" class="btn">Register</button>
+        <a href="{{path('app_login')}}">Log in<a>
     {{ form_end(registrationForm) }}
 {% endblock %}

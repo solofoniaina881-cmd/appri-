@@ -24,6 +24,7 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
 
     public function __construct(private UrlGeneratorInterface $urlGenerator)
     {
+        $this->urlGenerator = $urlGenerator;
     }
 
     public function authenticate(Request $request): Passport
@@ -44,12 +45,33 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        //configuration d'accès
+        $user = $token->getUsers();
+        $roles = $user->getRoles();
+
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
         }
 
-        // For example:
-        // return new RedirectResponse($this->urlGenerator->generate('some_route'));
+        // For Administrateur
+        if(in_array('ROLE_ADMIN', $roles, true)){
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home'));
+        }
+
+        //for Manager
+        if (in_array('ROLE_MANAGER',$roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home'));
+        }
+
+        // Utilisateur simple
+        if (in_array('ROLE_USER', $roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home')
+            );
+        }
+
         throw new \Exception('TODO: provide a valid redirect inside '.__FILE__);
     }
 
