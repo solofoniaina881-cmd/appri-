@@ -78,7 +78,7 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
         // Manager
         if (in_array('ROLE_MANAGER', $roles, true)) {
             return new RedirectResponse(
-                $this->urlGenerator->generate('app_home')
+                $this->urlGenerator->generate('app_manager')
             );
         }
 

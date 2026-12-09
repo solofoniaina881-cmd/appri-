@@ -34,7 +34,7 @@ class RegistrationController extends AbstractController
             // }
 
             // Attribution automatique du rôle utilisateur
-            $user->setRoles(['ROLE_USER']);
+            $user->setRoles(['ROLE_MANAGER']);
 
             // Récupération du mot de passe non chiffré
             $plainPassword = $form->get('plainPassword')->getData();

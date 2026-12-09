@@ -1,16 +1,8 @@
-{% include 'components/headlogin.html.twig' %}
-
-{% block title %}{{titrepageManager}}{% endblock %}
+{% include 'components/pagecomponent/allheadlink.html.twig' %}
 
 {% block body %}
+    {% include 'components/managercomponent/managernavbar.html.twig' %}
+    {% include 'components/managercomponent/managersidebar.html.twig' %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>D:/appri+/src/Controller/ManagerController.php</code></li>
-        <li>Your template at <code>D:/appri+/templates/manager/index.html.twig</code></li>
-    </ul>
-</div>
 {% endblock %}
+{% include 'components/pagecomponent/allfootlink.html.twig' %}

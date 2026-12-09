@@ -12,8 +12,10 @@ final class ManagerController extends AbstractController
     #[Route('/manager', name: 'app_manager')]
     public function index(): Response
     {
+        $manager = $this->getUser();
         return $this->render('manager/index.html.twig', [
-            'titrepageManager' => 'Bienvenue dans page Manager',
+            'titrepage' => 'Bienvenue dans page la Manager',
+            'user' => $manager
         ]);
     }
 }
