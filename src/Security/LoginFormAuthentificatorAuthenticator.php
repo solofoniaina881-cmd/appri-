@@ -22,57 +22,84 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
 
     public const LOGIN_ROUTE = 'app_login';
 
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
-    {
-        $this->urlGenerator = $urlGenerator;
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator
+    ) {
     }
 
     public function authenticate(Request $request): Passport
     {
         $emailUser = $request->getPayload()->getString('EmailUser');
 
-        $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $emailUser);
+        $request->getSession()->set(
+            SecurityRequestAttributes::LAST_USERNAME,
+            $emailUser
+        );
 
         return new Passport(
             new UserBadge($emailUser),
-            new PasswordCredentials($request->getPayload()->getString('password')),
+            new PasswordCredentials(
+                $request->getPayload()->getString('password')
+            ),
             [
-                new CsrfTokenBadge('authenticate', $request->getPayload()->getString('_csrf_token')),
+                new CsrfTokenBadge(
+                    'authenticate',
+                    $request->getPayload()->getString('_csrf_token')
+                ),
                 new RememberMeBadge(),
             ]
         );
     }
 
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
-    {
-        //configuration d'accès
-        $user = $token->getUsers();
+    public function onAuthenticationSuccess(
+        Request $request,
+        TokenInterface $token,
+        string $firewallName
+    ): ?Response {
+
+        $user = $token->getUser();
         $roles = $user->getRoles();
 
-        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
+        // Redirection vers la page demandée avant connexion
+        if ($targetPath = $this->getTargetPath(
+            $request->getSession(),
+            $firewallName
+        )) {
             return new RedirectResponse($targetPath);
         }
 
-        // For Administrateur
-        if(in_array('ROLE_ADMIN', $roles, true)){
+        // Administrateur
+        if (in_array('ROLE_ADMIN', $roles, true)) {
             return new RedirectResponse(
-                $this->urlGenerator->generate('app_home'));
+                $this->urlGenerator->generate('app_administrateur')
+            );
         }
 
-        //for Manager
-        if (in_array('ROLE_MANAGER',$roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_home'));
-        }
-
-        // Utilisateur simple
-        if (in_array('ROLE_USER', $roles, true)) {
+        // Manager
+        if (in_array('ROLE_MANAGER', $roles, true)) {
             return new RedirectResponse(
                 $this->urlGenerator->generate('app_home')
             );
         }
 
-        throw new \Exception('TODO: provide a valid redirect inside '.__FILE__);
+        // Guide touristique
+        if (in_array('ROLE_GUIDE', $roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home')
+            );
+        }
+
+        // Prestataire
+        if (in_array('ROLE_PRESTATAIRE', $roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home')
+            );
+        }
+
+        // Utilisateur simple
+        return new RedirectResponse(
+            $this->urlGenerator->generate('app_home')
+        );
     }
 
     protected function getLoginUrl(Request $request): string

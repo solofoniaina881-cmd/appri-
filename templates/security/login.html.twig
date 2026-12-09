@@ -1,4 +1,3 @@
-
 {% include 'components/headlogin.html.twig' %}
 
 {% block body %}
@@ -20,7 +19,7 @@
                 Connectez-vous pour commencer votre session
             </p>
 
-            <form method="post">
+            <form method="post" id="validationForm">
 
                 <!-- Message d'erreur -->
                 {% if error %}
@@ -79,7 +78,7 @@
 
                 </div>
                 <!-- Token CSRF -->
-            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
                 <!-- Remember me et connexion -->
                 <div class="row">
                     <div class="col-8">
@@ -97,14 +96,14 @@
                     </div>
                 </div>
                     <div class="social-auth-links text-center mt-2 mb-3">
-                        <button type="submit" class="btn btn-block btn-primary">
+                        <button type="submit" class="btn btn-block btn-success">
                              Connexion
                         </button>
                     </div>
                                     <!-- Mot de passe oublié -->
                 <p class="mb-1 mt-3">
-                    <a href="#">
-                        Mot de passe oublié ?
+                    <a href="{{path('app_home')}}">
+                        retourner a la page d'accueil 
                     </a>
                 </p>
 
@@ -125,7 +124,6 @@
     </div>
 
 </div>
-
+{% include 'components/footerlogin.html.twig' %}
 {% endblock %}
 
-{% include 'components/footerlogin.html.twig' %}

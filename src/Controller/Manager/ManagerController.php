@@ -8,11 +8,12 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ManagerController extends AbstractController
 {
+    #[IsGranted('ROLE_MANAGER')]
     #[Route('/manager', name: 'app_manager')]
     public function index(): Response
     {
         return $this->render('manager/index.html.twig', [
-            'controller_name' => 'ManagerController',
+            'titrepageManager' => 'Bienvenue dans page Manager',
         ]);
     }
 }

@@ -85,7 +85,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $PhotoUser = null;
 
     #[Vich\UploadableField(
-        mapping: 'destinations',
+        mapping: 'users',
         fileNameProperty: 'PhotoUser'
     )]
     private ?File $imageFile = null;

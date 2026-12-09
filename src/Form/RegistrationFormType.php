@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -15,6 +16,7 @@ use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Email;
+use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class RegistrationFormType extends AbstractType
 {
@@ -69,6 +71,20 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
 
+            // ->add('roles', ChoiceType::class, [
+            //     'label' => 'Type de compte',
+            //     'mapped' => false,
+            //     'choices' => [
+            //         'Utilisateur' => 'ROLE_USER',
+            //         'Manager' => 'ROLE_MANAGER',
+            //     ],
+            //     'placeholder' => 'Sélectionnez votre rôle',
+            //     'required' => true,
+            //     'attr' => [
+            //         'class' => 'form-control',
+            //     ],
+            // ])
+
             ->add('plainPassword', PasswordType::class, [
                 'label' => 'Mot de passe',
                 'mapped' => false,
@@ -84,6 +100,18 @@ class RegistrationFormType extends AbstractType
                         minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
                         max: 4096,
                     ),
+                ],
+            ])
+            
+            ->add( 'imageFile', VichImageType::class, [
+                'label' => 'Photo de profil',
+                'required' => false,
+                'allow_delete' => false,
+                'download_uri' => false,
+                'image_uri' => false,
+                'attr' => [
+                    'class' => 'form-control',
+                    'accept' => 'image/*',
                 ],
             ]);
     }

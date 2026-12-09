@@ -7,12 +7,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class UtilisateurController extends AbstractController
-{
+{   
+    #[IsGranted('ROLE_UTILISATEUR')]
     #[Route('/utilisateur', name: 'app_utilisateur')]
     public function index(): Response
     {
+        $utilisateur = $this->getUser();
         return $this->render('utilisateur/index.html.twig', [
-            'controller_name' => 'UtilisateurController',
+            'user' => $utilisateur,
+            'titrepage'=> 'Bienvenue dans la page de l\'Utilisateur',
         ]);
     }
 }

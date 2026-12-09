@@ -6,39 +6,62 @@ use App\Entity\Users;
 use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
-    {
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $userPasswordHasher,
+        EntityManagerInterface $entityManager
+    ): Response {
         $user = new Users();
+
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
+            
+            // Récupération du fichier uploadé
+            // $photoFile = $form->get('PhotoUser')->getData();
+
+            // if ($photoFile instanceof UploadedFile) {
+            //         $user->setPhotoFile($photoFile);
+            // }
+
+            // Attribution automatique du rôle utilisateur
+            $user->setRoles(['ROLE_USER']);
+
+            // Récupération du mot de passe non chiffré
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
-            $user->setMotpasse($userPasswordHasher->hashPassword($user, $plainPassword));
+            // Hachage du mot de passe
+            $hashedPassword = $userPasswordHasher->hashPassword(
+                $user,
+                $plainPassword
+            );
 
+            $user->setMotpasse($hashedPassword);
+
+            // Enregistrement dans la base de données
             $entityManager->persist($user);
             $entityManager->flush();
 
-            // do anything else you need here, like send an email
+            // Redirection vers la page de connexion
+            $this->addFlash(
+                'success',
+                'Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.'
+            );
 
-            return $security->login($user, 'form_login', 'main');
+            return $this->redirectToRoute('app_login');
         }
 
         return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
+            'registrationForm' => $form->createView(),
         ]);
     }
 }
