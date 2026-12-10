@@ -8,17 +8,25 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: UsersRepository::class)]
-#[UniqueEntity(fields: ['EmailUser'], message: 'There is already an account with this EmailUser')]
+#[UniqueEntity(
+    fields: ['EmailUser'],
+    message: 'There is already an account with this EmailUser'
+)]
 class Users implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    // ==========================================
+    // INFORMATIONS PERSONNELLES
+    // ==========================================
 
     #[ORM\Column(length: 255)]
     private ?string $Nom = null;
@@ -35,6 +43,10 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     private ?string $VilleNais = null;
 
+    // ==========================================
+    // CARTE D'IDENTITE NATIONALE
+    // ==========================================
+
     #[ORM\Column(length: 15, nullable: true)]
     private ?string $Cinusers = null;
 
@@ -46,6 +58,10 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private ?\DateTime $DateDelivranceCin = null;
+
+    // ==========================================
+    // ADRESSE UTILISATEUR
+    // ==========================================
 
     #[ORM\Column(length: 50)]
     private ?string $AdresseUser = null;
@@ -59,6 +75,10 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     private ?string $ArondisementUser = null;
 
+    // ==========================================
+    // PROFESSION ET PARENTS
+    // ==========================================
+
     #[ORM\Column(length: 25)]
     private ?string $ProfessionUser = null;
 
@@ -67,6 +87,10 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 150)]
     private ?string $MereUser = null;
+
+    // ==========================================
+    // DUPLICATA CIN
+    // ==========================================
 
     #[ORM\Column]
     private ?bool $DuplicateCin = null;
@@ -92,6 +116,64 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(nullable: true)]
     private ?\DateTime $updatedAt = null;
+
+    public function getPhotoUser(): ?string
+    {
+        return $this->PhotoUser;
+    }
+
+    public function setPhotoUser(?string $PhotoUser): static
+    {
+        $this->PhotoUser = $PhotoUser;
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile instanceof UploadedFile) {
+            $this->updatedAt = new \DateTime();
+        }
+
+        return $this;
+    }
+
+    // ==========================================
+    // SERIALISATION (correction de l'erreur UploadedFile)
+    // ==========================================
+
+    public function __serialize(): array
+    {
+        $data = get_object_vars($this);
+
+        // On ne sérialise jamais le fichier uploadé (UploadedFile non sérialisable)
+        unset($data['imageFile']);
+
+        return $data;
+    }
+
+    public function __unserialize(array $data): void
+    {
+        foreach ($data as $key => $value) {
+            if (property_exists($this, $key)) {
+                $this->$key = $value;
+            }
+        }
+
+        // Le fichier n'est pas conservé en session
+        $this->imageFile = null;
+    }
+
+    public function getUpdatedAt(): ?\DateTime
+    {
+        return $this->updatedAt;
+    }
 
     // ==========================================
     // INFORMATIONS DE CONNEXION
@@ -125,7 +207,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function eraseCredentials(): void
     {
-        // Effacer les données temporaires sensibles si nécessaire
+        // Aucun champ temporaire sensible à effacer.
     }
 
     // ==========================================
@@ -172,7 +254,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->DateNaiss;
     }
 
-    public function setDateNaiss(\DateTime $DateNaiss): static
+    public function setDateNaiss(?\DateTime $DateNaiss): static
     {
         $this->DateNaiss = $DateNaiss;
         return $this;
@@ -231,7 +313,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->DateCin;
     }
 
-    public function setDateCin(\DateTime $DateCin): static
+    public function setDateCin(?\DateTime $DateCin): static
     {
         $this->DateCin = $DateCin;
         return $this;
@@ -242,7 +324,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->DateDelivranceCin;
     }
 
-    public function setDateDelivranceCin(\DateTime $DateDelivranceCin): static
+    public function setDateDelivranceCin(?\DateTime $DateDelivranceCin): static
     {
         $this->DateDelivranceCin = $DateDelivranceCin;
         return $this;
@@ -342,7 +424,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->DuplicateCin;
     }
 
-    public function setDuplicateCin(bool $DuplicateCin): static
+    public function setDuplicateCin(?bool $DuplicateCin): static
     {
         $this->DuplicateCin = $DuplicateCin;
         return $this;
@@ -353,7 +435,7 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->DateDuplicate;
     }
 
-    public function setDateDuplicate(\DateTime $DateDuplicate): static
+    public function setDateDuplicate(?\DateTime $DateDuplicate): static
     {
         $this->DateDuplicate = $DateDuplicate;
         return $this;
@@ -368,42 +450,6 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->LieuDuplicateCin = $LieuDuplicateCin;
         return $this;
-    }
-
-    // ==========================================
-    // PHOTO UTILISATEUR
-    // ==========================================
-
-    public function getPhotoUser(): ?string
-    {
-        return $this->PhotoUser;
-    }
-
-    public function setPhotoUser(?string $PhotoUser): static
-    {
-        $this->PhotoUser = $PhotoUser;
-        return $this;
-    }
-
-    public function getImageFile(): ?File
-    {
-        return $this->imageFile;
-    }
-
-    public function setImageFile(?File $imageFile): static
-    {
-        $this->imageFile = $imageFile;
-
-        if ($imageFile !== null) {
-            $this->updatedAt = new \DateTime();
-        }
-
-        return $this;
-    }
-
-    public function getUpdatedAt(): ?\DateTime
-    {
-        return $this->updatedAt;
     }
 
     // ==========================================

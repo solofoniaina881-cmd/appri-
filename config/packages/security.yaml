@@ -41,10 +41,11 @@ security:
     # Hiérarchie des rôles
     role_hierarchy:
         ROLE_SUPER_ADMIN: ROLE_ADMIN
-        ROLE_ADMIN: ROLE_USER
-        ROLE_MANAGER: ROLE_USER
-        ROLE_GUIDE: ROLE_USER
-        ROLE_PRESTATAIRE: ROLE_USER
+        ROLE_ADMIN: ROLE_ADMIN
+        ROLE_MANAGER: ROLE_MANAGER
+        ROLE_GUIDE: ROLE_GUIDE
+        ROLE_PRESTATAIRE: ROLE_PRESTATAIRE
+        ROLE_USER: ROLE_USER
 
     # Gestion des accès
     access_control:

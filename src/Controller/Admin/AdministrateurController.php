@@ -2,52 +2,301 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Users;
+use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class AdministrateurController extends AbstractController
-{   
+{
+    // ==========================================
+    // PAGE ADMINISTRATEUR
+    // ==========================================
+
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur', name: 'app_administrateur')]
     public function index(): Response
     {
-        $user = $this->getUser();
-
         return $this->render('administrateur/index.html.twig', [
             'titrepage' => 'Bienvenue dans la page administrateur',
-            'user' => $user,
+            'user' => $this->getUser(),
         ]);
     }
 
-    //profiles administrateur
+    // ==========================================
+    // PROFIL ADMINISTRATEUR
+    // ==========================================
+
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/profile', name: 'app_administrateur_profile')]
     public function profile(): Response
     {
-        $user = $this->getUser();
-
         return $this->render('administrateur/profile.html.twig', [
-            'titleprofile' => 'Profile page',
-            'user' => $user
+            'titrepage' => 'Profile page',
+            'user' => $this->getUser(),
         ]);
     }
 
-    //listes des utilisateur
+    // ==========================================
+    // LISTE DES UTILISATEURS
+    // ==========================================
+
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/utilisateur', name: 'app_administrateur_utilisateur')]
     public function utilisateurs(UsersRepository $usersRepository): Response
     {
-        $user = $this->getUser();
         $users = $usersRepository->findAll();
 
         return $this->render('administrateur/utilisateur.html.twig', [
-            'titleprofile' => 'Utilisateur page',
-            'user' => $user,
-            'users' => $users
+            'titrepage' => 'Liste des utilisateurs',
+            'user' => $this->getUser(),
+            'users' => $users,
         ]);
     }
 
+    // ==========================================
+    // AFFICHER LES DÉTAILS D'UN UTILISATEUR
+    // ==========================================
 
-}
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route(
+        '/administrateur/utilisateurs/{id}',
+        name: 'app_administrateur_utilisateurs',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function showutilisateur(
+        int $id,
+        UsersRepository $usersRepository
+    ): Response {
+        $utilisateur = $usersRepository->find($id);
+
+        if (!$utilisateur) {
+            throw $this->createNotFoundException('Utilisateur introuvable.');
+        }
+
+        return $this->render(
+            'administrateur/showutilisateur.html.twig',
+            [
+                'titrepage' => 'Détails utilisateur',
+                'utilisateur' => $utilisateur,
+            ]
+        );
+    }
+
+    // ==========================================
+    // MODIFIER UN UTILISATEUR
+    // ==========================================
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route(
+        '/administrateur/utilisateurs/{id}/modifier',
+        name: 'app_administrateur_utilisateursedit',
+        requirements: ['id' => '\d+'],
+        methods: ['GET', 'POST']
+    )]
+    public function editutilisateur(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UsersRepository $usersRepository,
+        TokenStorageInterface $tokenStorage,
+        int $id
+    ): Response {
+        // ==========================================
+        // RECHERCHER L'UTILISATEUR
+        // ==========================================
+
+        $utilisateur = $usersRepository->find($id);
+
+        if (!$utilisateur) {
+            throw $this->createNotFoundException('Utilisateur introuvable.');
+        }
+
+        // Mémoriser si l'on édite l'utilisateur actuellement connecté
+        $utilisateurConnecte = $this->getUser();
+        $estUtilisateurCourant = $utilisateurConnecte instanceof Users
+            && $utilisateurConnecte->getId() === $utilisateur->getId();
+
+        // ==========================================
+        // CRÉER LE FORMULAIRE
+        // ==========================================
+
+        $form = $this->createForm(EditUserFormType::class, $utilisateur);
+
+        // ==========================================
+        // TRAITER LA REQUÊTE
+        // ==========================================
+
+        $form->handleRequest($request);
+
+        // ==========================================
+        // VALIDATION ET ENREGISTREMENT
+        // ==========================================
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                // VichUploaderBundle traite automatiquement
+                // le téléchargement de la nouvelle photo lors du flush.
+                $entityManager->flush();
+
+                // Nettoyer le fichier temporaire APRÈS le flush
+                // pour éviter l'erreur de sérialisation UploadedFile.
+                $utilisateur->setImageFile(null);
+
+                // Si l'admin modifie son propre compte, on rafraîchit
+                // le token pour que getUser() renvoie les nouvelles données.
+                if ($estUtilisateurCourant) {
+                    $token = new UsernamePasswordToken(
+                        $utilisateur,
+                        'main',
+                        $utilisateur->getRoles()
+                    );
+                    $tokenStorage->setToken($token);
+                }
+
+                $this->addFlash(
+                    'success',
+                    'Les informations de l’utilisateur ont été modifiées avec succès.'
+                );
+
+                return $this->redirectToRoute('app_administrateur_utilisateur');
+
+            } catch (\Throwable $e) {
+                error_log(
+                    'Erreur lors de la modification de l’utilisateur : '
+                    . $e->getMessage()
+                );
+
+                $this->addFlash(
+                    'danger',
+                    'Une erreur est survenue lors de la modification de l’utilisateur.'
+                );
+            }
+
+        } elseif ($form->isSubmitted() && !$form->isValid()) {
+            // Si le formulaire est invalide et que l'utilisateur édité est
+            // le connecté, on recharge ses données depuis la base.
+            // Sinon les modifications partielles resteraient en session.
+            if ($estUtilisateurCourant) {
+                $entityManager->refresh($utilisateur);
+            }
+
+            $this->addFlash(
+                'danger',
+                'Veuillez vérifier les informations saisies dans le formulaire.'
+            );
+        }
+
+        // ==========================================
+        // AFFICHER LE FORMULAIRE
+        // ==========================================
+
+        return $this->render(
+            'administrateur/editutilisateur.html.twig',
+            [
+                'titrepage' => 'Modifier un utilisateur',
+                'utilisateur' => $utilisateur,
+                'form' => $form->createView(),
+                'user' => $this->getUser(),
+            ]
+        );
+    }
+
+ 
+    // ==========================================
+    // SUPPRIMER UN UTILISATEUR
+    // ==========================================
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route(
+        '/administrateur/utilisateurs/{id}/supprimer',
+        name: 'app_administrateur_utilisateursdelete',
+        requirements: ['id' => '\d+'],
+        methods: ['POST']
+    )]
+    public function deleteutilisateur(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UsersRepository $usersRepository,
+        int $id
+    ): Response {
+
+        // Rechercher l'utilisateur par son ID
+        $utilisateur = $usersRepository->find($id);
+
+        if (!$utilisateur) {
+            $this->addFlash('danger', 'Utilisateur introuvable.');
+
+            return $this->redirectToRoute('app_administrateur_utilisateur');
+        }
+
+        // Récupérer l'utilisateur connecté
+        $utilisateurConnecte = $this->getUser();
+
+        // Empêcher la suppression de son propre compte
+        if (
+            $utilisateurConnecte instanceof Users
+            && $utilisateurConnecte->getId() === $utilisateur->getId()
+        ) {
+            $this->addFlash(
+                'warning',
+                'Vous ne pouvez pas supprimer votre propre compte.'
+            );
+
+            return $this->redirectToRoute('app_administrateur_utilisateur');
+        }
+
+        // Vérification du jeton CSRF
+        $submittedToken = $request->request->get('_token');
+
+        if (
+            !$submittedToken ||
+            !$this->isCsrfTokenValid('delete-user-' . $id, $submittedToken)
+        ) {
+            $this->addFlash('danger', 'Jeton CSRF invalide.');
+
+            return $this->redirectToRoute('app_administrateur_utilisateur');
+        }
+
+        try {
+
+            // Supprimer l'utilisateur
+            $entityManager->remove($utilisateur);
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                'L’utilisateur a été supprimé avec succès.'
+            );
+
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+
+            // L'utilisateur est lié à d'autres données
+            $this->addFlash(
+                'danger',
+                'Impossible de supprimer cet utilisateur car il possède des données associées.'
+            );
+
+        } catch (\Throwable $e) {
+
+            // Autres erreurs
+            error_log('Erreur suppression utilisateur : ' . $e->getMessage());
+
+            $this->addFlash(
+                'danger',
+                'Une erreur est survenue lors de la suppression de cet utilisateur.'
+            );
+        }
+
+        return $this->redirectToRoute('app_administrateur_utilisateur');
+    }
+
+}   

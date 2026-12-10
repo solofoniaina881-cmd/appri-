@@ -82,13 +82,6 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
             );
         }
 
-        // Guide touristique
-        if (in_array('ROLE_GUIDE', $roles, true)) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate('app_home')
-            );
-        }
-
         // Prestataire
         if (in_array('ROLE_PRESTATAIRE', $roles, true)) {
             return new RedirectResponse(
@@ -96,7 +89,20 @@ class LoginFormAuthentificatorAuthenticator extends AbstractLoginFormAuthenticat
             );
         }
 
+        // Guide touristique
+        if (in_array('ROLE_GUIDE', $roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_home')
+            );
+        }
+
         // Utilisateur simple
+        if (in_array('ROLE_USER', $roles, true)) {
+            return new RedirectResponse(
+                $this->urlGenerator->generate('app_utilisateur')
+            );
+        }
+
         return new RedirectResponse(
             $this->urlGenerator->generate('app_home')
         );

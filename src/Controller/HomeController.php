@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Users;
+use App\Repository\UsersRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -9,11 +12,22 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HomeController extends AbstractController
 {
     #[Route('/', name: 'app_home')]
-    public function index(): Response
+    public function index(UsersRepository $usersRepository, EntityManagerInterface $entityManager): Response
     {
+        $user = $this->getUser();
+        // Récupérer les 3 derniers utilisateurs enregistrés
+        $users = $entityManager->getRepository(Users::class)
+            ->createQueryBuilder('u')
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults(3)
+            ->getQuery()
+            ->getResult();
+
         return $this->render('home/index.html.twig', [
-            'titrepage' => 'Bienevenue dans notre application appri+ trek',
-        ]);
+                'titrepage' => 'Bienevenue dans notre application appri+ trek',
+                'user' => $user,
+                'users' => $users
+            ]);
     }
 
     //About

@@ -22,11 +22,15 @@
                 <a href="{{path('app_blog')}}" class="btn btn-light-custom btn-lg-custom">Explore Services</a>
             </div>
             <div class="d-flex align-items-center gap-3 justify-content-lg-start justify-content-center">
+                {% for user in users%}
                 <div class="d-flex">
-                <img src="https://i.pravatar.cc/40?img=12" class="rounded-circle border border-2 border-white" style="width:38px;height:38px;margin-right:-10px;" alt="Client avatar">
-                <img src="https://i.pravatar.cc/40?img=32" class="rounded-circle border border-2 border-white" style="width:38px;height:38px;margin-right:-10px;" alt="Client avatar">
-                <img src="https://i.pravatar.cc/40?img=45" class="rounded-circle border border-2 border-white" style="width:38px;height:38px;" alt="Client avatar">
+                    {% if user.photoUser %}
+                        <img src="{{ asset('images/users/' ~ user.photoUser) }}" class="rounded-circle border border-2 border-white" style="width:38px;height:38px;margin-right:-10px;" alt="Client avatar">
+                    {% else %}
+                        <img src="https://i.pravatar.cc/40?img=32" class="rounded-circle border border-2 border-white" style="width:38px;height:38px;margin-right:-10px;" alt="Client avatar">
+                    {% endif %}
                 </div>
+                {% endfor %}
                 <div>
                 <div class="stars mb-0" style="color:#FFB400; font-size:0.85rem;">★★★★★ <span class="text-navy fw-semibold">4.9/5</span></div>
                 <small class="text-slate">from 320+ client reviews</small>

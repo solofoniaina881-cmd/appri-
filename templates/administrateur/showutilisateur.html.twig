@@ -1,0 +1,121 @@
+
+{# HEADER : Photo et informations personnelles #}
+<div class="bg-primary text-white rounded-top p-4">
+
+    <div class="row align-items-center">
+
+        {# Photo utilisateur #}
+        <div class="col-md-3 text-center mb-2 mb-md-0">
+
+            {% if utilisateur.photoUser %}
+                <img src="{{ asset('images/users/' ~ utilisateur.photoUser) }}"
+                     class="rounded-circle border border-3 border-white shadow"
+                     width="110"
+                     height="110"
+                     style="object-fit: cover;"
+                     alt="Photo utilisateur">
+            {% else %}
+                <i class="bx bx-user-circle text-white"
+                   style="font-size: 110px;"></i>
+            {% endif %}
+
+        </div>
+
+        {# Informations personnelles #}
+        <div class="col-md-9">
+
+            <h4 class="text-white fw-bold mb-2">
+                {{ utilisateur.Nom }} {{ utilisateur.Prenom }}
+            </h4>
+
+            <p class="mb-2">
+                <i class="bx bx-envelope me-2"></i>
+                {{ utilisateur.EmailUser }}
+            </p>
+
+            <p class="mb-0">
+                <i class="bx bx-user me-2"></i>
+                {{ utilisateur.Roles|join(', ') }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{# BODY : Autres informations utilisateur #}
+<div class="p-4">
+
+    <h6 class="text-primary fw-bold mb-2">
+        <i class="bx bx-info-circle me-2"></i>
+        Informations personnelles complémentaires
+    </h6>
+
+    <div class="row">
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Nom</small>
+                <strong>{{ utilisateur.Nom }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Prénom</small>
+                <strong>{{ utilisateur.Prenom ?? 'Non renseigné' }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Date de naissance</small>
+                <strong>
+                    {{ utilisateur.DateNaiss
+                        ? utilisateur.DateNaiss|date('d/m/Y')
+                        : 'Non renseignée' }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Lieu de naissance</small>
+                <strong>{{ utilisateur.LieuNaiss ?? 'Non renseigné' }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Ville</small>
+                <strong>{{ utilisateur.VilleNais ?? 'Non renseignée' }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Numéro CIN</small>
+                <strong>{{ utilisateur.Cinusers ?? 'Non renseigné' }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Lieu de délivrance CIN</small>
+                <strong>{{ utilisateur.LieuCin ?? 'Non renseigné' }}</strong>
+            </div>
+        </div>
+        <div class="col-md-6 mb-2">
+            <div class="p-3 bg-light rounded">
+                <small class="text-muted d-block">Date de délivrance CIN</small>
+                <strong>
+                    {{ utilisateur.DateDuplicate
+                        ? utilisateur.DateDuplicate|date('d/m/Y') : 'Non renseignée' }}
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+</div>
