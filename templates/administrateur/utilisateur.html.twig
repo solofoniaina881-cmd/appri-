@@ -39,11 +39,9 @@
 
             </div>
 
-
             {# Messages Flash #}
             {% for message in app.flashes('success') %}
                 <div class="alert alert-success alert-dismissible fade show">
-
                     <i class="bx bx-check-circle me-2"></i>
                     {{ message }}
 
@@ -51,270 +49,340 @@
                             class="btn-close"
                             data-bs-dismiss="alert">
                     </button>
-
                 </div>
             {% endfor %}
 
 
-            <!-- Tableau des utilisateurs -->
-            <div class="card shadow-sm">
+            {# ========================================== #}
+            {# TABLEAU DES UTILISATEURS #}
+            {# ========================================== #}
 
-                <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+            <div class="card shadow-sm border-0">
 
-                    <div>
-                        <h5 class="mb-1">
-                            <i class="bx bx-user me-2 text-primary"></i>
-                            Table des utilisateurs
-                        </h5>
+                {# Card Header #}
+                <div class="card-header bg-white border-bottom py-3">
 
-                        <small class="text-muted">
-                            Liste des utilisateurs inscrits sur la plateforme.
-                        </small>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div>
+                            <h5 class="mb-1">
+                                <i class="bx bx-user me-2 text-primary"></i>
+                                Table des utilisateurs
+                            </h5>
+
+                            <small class="text-muted">
+                                Liste des utilisateurs inscrits sur la plateforme.
+                            </small>
+                        </div>
+
+                        <span class="badge bg-label-primary p-2">
+                            Total : {{ users|length }}
+                        </span>
+
                     </div>
-
-                    <span class="badge bg-label-primary mt-2 mt-md-0">
-                        Total : {{ users|length }}
-                    </span>
 
                 </div>
 
 
-                <div class="table-responsive text-nowrap">
+                {# Card Body #}
+                <div class="card-body p-0">
 
-                    <table class="table table-hover align-middle">
+                    {# Conteneur responsive du tableau #}
+                    <div class="table-responsive">
 
-                        <thead class="table-light">
-                            <tr>
-                                <th>#</th>
-                                <th>Utilisateur</th>
-                                <th>Email</th>
-                                <th>Rôles</th>
-                                <th class="text-center">Actions</th>
-                            </tr>
-                        </thead>
+                        <table class="table table-hover align-middle mb-0 w-100"
+                               id="example">
 
-
-                        <tbody class="table-border-bottom-0">
-
-                            {% for utils in users %}
+                            <thead class="table-light">
 
                                 <tr>
+                                    <th class="text-center" style="width: 60px;">
+                                        #
+                                    </th>
 
-                                    {# Numéro #}
-                                    <td>
-                                        <span class="text-muted">
-                                            {{ loop.index }}
-                                        </span>
-                                    </td>
+                                    <th style="min-width: 220px;">
+                                        Utilisateur
+                                    </th>
+
+                                    <th style="min-width: 220px;">
+                                        Email
+                                    </th>
+
+                                    <th style="min-width: 150px;">
+                                        Rôles
+                                    </th>
+
+                                    <th class="text-center" style="width: 130px;">
+                                        Actions
+                                    </th>
+                                </tr>
+
+                            </thead>
 
 
-                                    {# Photo et identité #}
-                                    <td>
+                            <tbody>
 
-                                        <div class="d-flex align-items-center">
+                                {% for utils in users %}
 
-                                            {% if utils.photoUser %}
+                                    <tr>
 
-                                                <img src="{{ asset('images/users/' ~ utils.photoUser) }}"
-                                                     class="rounded-circle me-3 border"
-                                                     width="42"
-                                                     height="42"
-                                                     style="object-fit: cover;"
-                                                     alt="Photo utilisateur">
+                                        {# Numéro #}
+                                        <td class="text-center">
+                                            <span class="text-muted fw-semibold">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
 
-                                            {% else %}
 
-                                                <div class="avatar avatar-sm me-3">
-                                                    <span class="avatar-initial rounded-circle bg-label-primary">
-                                                        <i class="bx bx-user"></i>
-                                                    </span>
+                                        {# Photo et identité #}
+                                        <td>
+
+                                            <div class="d-flex align-items-center">
+
+                                                {% if utils.photoUser %}
+
+                                                    <img
+                                                        src="{{ asset('images/users/' ~ utils.photoUser) }}"
+                                                        class="rounded-circle border me-3 flex-shrink-0"
+                                                        width="42"
+                                                        height="42"
+                                                        style="object-fit: cover;"
+                                                        alt="Photo utilisateur">
+
+                                                {% else %}
+
+                                                    <div class="avatar avatar-sm me-3 flex-shrink-0">
+
+                                                        <span class="avatar-initial rounded-circle bg-label-primary">
+                                                            <i class="bx bx-user"></i>
+                                                        </span>
+
+                                                    </div>
+
+                                                {% endif %}
+
+                                                <div class="min-w-0">
+
+                                                    <strong class="d-block text-heading">
+                                                        {{ utils.Nom ?? '-' }}
+                                                        {{ utils.Prenom ?? '' }}
+                                                    </strong>
+
+                                                    <small class="text-muted">
+                                                        ID : {{ utils.id }}
+                                                    </small>
+
                                                 </div>
 
-                                            {% endif %}
-
-                                            <div>
-                                                <strong class="d-block">
-                                                    {{ utils.Nom ?? '-' }}
-                                                    {{ utils.Prenom ?? '' }}
-                                                </strong>
-
-                                                <small class="text-muted">
-                                                    ID : {{ utils.id }}
-                                                </small>
                                             </div>
 
-                                        </div>
-
-                                    </td>
+                                        </td>
 
 
-                                    {# Email #}
-                                    <td>
-                                        <span>
-                                            <i class="bx bx-envelope text-muted me-1"></i>
-                                            {{ utils.EmailUser ?? '-' }}
-                                        </span>
-                                    </td>
+                                        {# Email #}
+                                        <td>
 
+                                            <div class="d-flex align-items-center">
 
-                                    {# Affichage des rôles #}
-                                    <td>
+                                                <i class="bx bx-envelope text-muted me-2 flex-shrink-0"></i>
 
-                                        {% for role in utils.Roles ?? [] %}
-
-                                            {% if role == 'ROLE_ADMIN' %}
-
-                                                <span class="badge bg-danger mb-1">
-                                                    Administrateur
+                                                <span class="text-break">
+                                                    {{ utils.EmailUser ?? '-' }}
                                                 </span>
-
-                                            {% elseif role == 'ROLE_MANAGER' %}
-
-                                                <span class="badge bg-warning text-dark mb-1">
-                                                    Manager
-                                                </span>
-
-                                            {% elseif role == 'ROLE_USER' %}
-
-                                                <span class="badge bg-info mb-1">
-                                                    Utilisateur
-                                                </span>
-
-                                            {% elseif role == 'ROLE_GUIDE' %}
-
-                                                <span class="badge bg-success mb-1">
-                                                    Guide
-                                                </span>
-
-                                            {% elseif role == 'ROLE_PRESTATAIRE' %}
-
-                                                <span class="badge bg-primary mb-1">
-                                                    Prestataire
-                                                </span>
-
-                                            {% else %}
-
-                                                <span class="badge bg-secondary mb-1">
-                                                    {{ role }}
-                                                </span>
-
-                                            {% endif %}
-
-                                        {% else %}
-
-                                            <span class="badge bg-secondary">
-                                                Aucun rôle
-                                            </span>
-
-                                        {% endfor %}
-
-                                    </td>
-
-
-                                    {# Actions #}
-                                    <td class="text-center">
-
-                                        <div class="dropdown">
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-primary dropdown-toggle"
-                                                data-bs-toggle="dropdown"
-                                                aria-expanded="false">
-
-                                                <i class="bx bx-cog"></i>
-                                                Actions
-
-                                            </button>
-
-
-                                            <div class="dropdown-menu dropdown-menu-end">
-
-                                                {# Voir les informations #}
-                                                <a href="{{ path('app_administrateur_utilisateurs', {
-                                                    'id': utils.id
-                                                }) }}"
-                                                   class="dropdown-item btn-view-user"
-                                                   data-url="{{ path('app_administrateur_utilisateurs', {
-                                                    'id': utils.id
-                                                }) }}">
-
-                                                    <i class="bx bx-show me-2 text-info"></i>
-                                                    Voir les détails
-
-                                                </a>
-
-
-                                                {# Modifier #}
-                                                <a href="{{ path('app_administrateur_utilisateursedit', {
-                                                    'id': utils.id
-                                                }) }}"
-                                                   class="dropdown-item">
-
-                                                    <i class="bx bx-edit me-2 text-warning"></i>
-                                                    Modifier
-
-                                                </a>
-
-
-                                                <div class="dropdown-divider"></div>
-
-                                                <form method="POST"
-                                                    action="{{ path('app_administrateur_utilisateursdelete', {'id': utils.id}) }}"
-                                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cet utilisateur ?');">
-
-                                                    <input type="hidden"
-                                                        name="_token"
-                                                        value="{{ csrf_token('delete-user-' ~ utils.id) }}">
-
-                                                    <button type="submit" class="btn btn-danger btn-sm">
-                                                        <i class="bx bx-trash"></i>
-                                                        Supprimer
-                                                    </button>
-
-                                                </form>
 
                                             </div>
 
-                                        </div>
-
-                                    </td>
-
-                                </tr>
+                                        </td>
 
 
-                            {% else %}
+                                        {# Affichage des rôles #}
+                                        <td>
 
-                                <tr>
-                                    <td colspan="5" class="text-center py-5">
+                                            <div class="d-flex flex-wrap gap-1">
 
-                                        <i class="bx bx-user-x fs-1 text-muted"></i>
+                                                {% for role in utils.Roles ?? [] %}
 
-                                        <h6 class="mt-2">
-                                            Aucun utilisateur enregistré.
-                                        </h6>
+                                                    {% if role == 'ROLE_ADMIN' %}
 
-                                        <p class="text-muted mb-0">
-                                            Les utilisateurs apparaîtront ici après leur inscription.
-                                        </p>
+                                                        <span class="badge bg-danger">
+                                                            Administrateur
+                                                        </span>
 
-                                    </td>
-                                </tr>
+                                                    {% elseif role == 'ROLE_MANAGER' %}
 
-                            {% endfor %}
+                                                        <span class="badge bg-warning text-dark">
+                                                            Manager
+                                                        </span>
 
-                        </tbody>
+                                                    {% elseif role == 'ROLE_USER' %}
 
-                    </table>
+                                                        <span class="badge bg-info">
+                                                            Utilisateur
+                                                        </span>
+
+                                                    {% elseif role == 'ROLE_GUIDE' %}
+
+                                                        <span class="badge bg-success">
+                                                            Guide
+                                                        </span>
+
+                                                    {% elseif role == 'ROLE_PRESTATAIRE' %}
+
+                                                        <span class="badge bg-primary">
+                                                            Prestataire
+                                                        </span>
+
+                                                    {% else %}
+
+                                                        <span class="badge bg-secondary">
+                                                            {{ role }}
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                {% else %}
+
+                                                    <span class="badge bg-secondary">
+                                                        Aucun rôle
+                                                    </span>
+
+                                                {% endfor %}
+
+                                            </div>
+
+                                        </td>
+
+
+                                        {# Actions #}
+                                        <td class="text-center">
+
+                                            <div class="dropdown">
+
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary dropdown-toggle"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-expanded="false">
+
+                                                    <i class="bx bx-cog me-1"></i>
+                                                    Actions
+
+                                                </button>
+
+
+                                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                                                    {# Voir les informations #}
+                                                    <li>
+
+                                                        <a href="{{ path('app_administrateur_utilisateurs', {
+                                                            'id': utils.id
+                                                        }) }}"
+                                                           class="dropdown-item btn-view-user"
+                                                           data-url="{{ path('app_administrateur_utilisateurs', {
+                                                            'id': utils.id
+                                                        }) }}">
+
+                                                            <i class="bx bx-show me-2 text-info"></i>
+                                                            Voir les détails
+
+                                                        </a>
+
+                                                    </li>
+
+
+                                                    {# Modifier #}
+                                                    <li>
+
+                                                        <a href="{{ path('app_administrateur_utilisateursedit', {
+                                                            'id': utils.id
+                                                        }) }}"
+                                                           class="dropdown-item">
+
+                                                            <i class="bx bx-edit me-2 text-warning"></i>
+                                                            Modifier
+
+                                                        </a>
+
+                                                    </li>
+
+
+                                                    <li>
+                                                        <hr class="dropdown-divider">
+                                                    </li>
+
+
+                                                    {# Supprimer #}
+                                                    <li class="px-3 py-1">
+
+                                                        <form method="POST"
+                                                              action="{{ path('app_administrateur_utilisateursdelete', {'id': utils.id}) }}"
+                                                              class="form-suppression">
+
+                                                            <input
+                                                                type="hidden"
+                                                                name="_token"
+                                                                value="{{ csrf_token('delete-user-' ~ utils.id) }}">
+
+                                                            <button type="submit"
+                                                                    class="btn btn-danger btn-sm w-100">
+
+                                                                <i class="bx bx-trash me-1"></i>
+                                                                Supprimer
+
+                                                            </button>
+
+                                                        </form>
+
+                                                    </li>
+
+                                                </ul>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+
+                                {% else %}
+
+                                    <tr>
+
+                                        <td colspan="5" class="text-center py-5">
+
+                                            <i class="bx bx-user-x fs-1 text-muted"></i>
+
+                                            <h6 class="mt-2">
+                                                Aucun utilisateur enregistré.
+                                            </h6>
+
+                                            <p class="text-muted mb-0">
+                                                Les utilisateurs apparaîtront ici après leur inscription.
+                                            </p>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </div>
 
             </div>
-            <!-- Fin tableau -->
+
+            {# Fin Card Tableau #}
 
         </div>
 
     </div>
+
     <!-- Fin Content wrapper -->
 
 
@@ -392,40 +460,75 @@
 {% endblock %}
 
 
-
 {# ========================================== #}
-{# JAVASCRIPT : GESTION MODAL AJAX #}
+{# JAVASCRIPT #}
 {# ========================================== #}
 
 {% block javascript %}
 
 <script>
 
-document.addEventListener('DOMContentLoaded', function () {
+    // ==========================================
+    // DATATABLE
+    // ==========================================
 
-    const modalElement = document.getElementById('modalUtilisateur');
-    const contenu = document.getElementById('contenuUtilisateur');
+    document.addEventListener('DOMContentLoaded', function () {
 
-    // Vérification des éléments
-    if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
+        if (typeof DataTable !== 'undefined') {
 
-        console.error('Modal Bootstrap introuvable.');
+            new DataTable('#example', {
 
-        return;
-    }
+                responsive: true,
 
-    // Initialisation du modal
-    const modal = new bootstrap.Modal(modalElement);
+                autoWidth: false,
+
+                pageLength: 10,
+
+                lengthMenu: [5, 10, 25, 50, 100],
+
+                order: [[0, 'asc']],
+
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
+                }
+
+            });
+
+        }
+
+    });
 
 
-    // Gestion du bouton Voir les détails
-    document.querySelectorAll('.btn-view-user').forEach(button => {
+    // ==========================================
+    // MODAL AJAX : DETAILS UTILISATEUR
+    // ==========================================
 
-        button.addEventListener('click', function (event) {
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const modalElement = document.getElementById('modalUtilisateur');
+        const contenu = document.getElementById('contenuUtilisateur');
+
+        if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
+
+            console.error('Modal Bootstrap introuvable.');
+
+            return;
+        }
+
+        const modal = new bootstrap.Modal(modalElement);
+
+        // Délégation d'événement pour les boutons du tableau
+        document.addEventListener('click', function (event) {
+
+            const button = event.target.closest('.btn-view-user');
+
+            if (!button) {
+                return;
+            }
 
             event.preventDefault();
 
-            const url = this.dataset.url;
+            const url = button.dataset.url;
 
             if (!url) {
 
@@ -434,8 +537,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-
-            // Afficher le chargement
+            // Chargement
             contenu.innerHTML = `
                 <div class="text-center p-5">
 
@@ -450,10 +552,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             `;
 
-
-            // Afficher le modal
             modal.show();
-
 
             // Requête AJAX
             fetch(url, {
@@ -470,11 +569,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(response => {
 
                 if (!response.ok) {
-
-                    throw new Error(
-                        'Erreur HTTP : ' + response.status
-                    );
-
+                    throw new Error('Erreur HTTP : ' + response.status);
                 }
 
                 return response.text();
@@ -483,7 +578,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             .then(html => {
 
-                // Injecter les informations utilisateur
                 contenu.innerHTML = html;
 
             })
@@ -511,7 +605,58 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-});
+
+    // ==========================================
+    // SWEETALERT2 : CONFIRMATION SUPPRESSION
+    // ==========================================
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        document.addEventListener('submit', function (e) {
+
+            const form = e.target.closest('.form-suppression');
+
+            if (!form) {
+                return;
+            }
+
+            e.preventDefault();
+
+            Swal.fire({
+
+                title: 'Confirmer la suppression ?',
+
+                text: 'Cette action est irréversible !',
+
+                icon: 'warning',
+
+                showCancelButton: true,
+
+                confirmButtonColor: '#d33',
+
+                cancelButtonColor: '#6c757d',
+
+                confirmButtonText: '<i class="bx bx-trash"></i> Oui, supprimer',
+
+                cancelButtonText: 'Annuler',
+
+                reverseButtons: true,
+
+                allowOutsideClick: false
+
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    form.submit();
+
+                }
+
+            });
+
+        });
+
+    });
 
 </script>
 
