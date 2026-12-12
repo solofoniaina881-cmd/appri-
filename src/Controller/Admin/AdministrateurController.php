@@ -361,6 +361,27 @@ final class AdministrateurController extends AbstractController
         ]);
     }
 
-    // Affichage le Details services
-    
+    //show service details
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/service/show/{id}', name: 'app_administrateur_service_show',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function showService(
+        int $id,
+        ServicesRepository $servicesRepository
+    ): Response {
+        $service = $servicesRepository->find($id);
+
+        if (!$service) {
+            throw $this->createNotFoundException('Service introuvable.');
+        }
+
+        return $this->render('administrateur/services/show.html.twig', [
+            'titrepage' => 'Détails de service',
+            'service' => $service,
+        ]);
+    }
+
+
 }   
