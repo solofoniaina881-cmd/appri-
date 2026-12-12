@@ -8,7 +8,7 @@
     {# Sidebar administrateur #}
     {% include 'components/pagecomponent/sidebaradmin.html.twig' %}
 
-        <!-- Content wrapper -->
+    <!-- Content wrapper -->
     <div class="content-wrapper">
 
         <div class="container-xxl flex-grow-1 container-p-y">
@@ -28,10 +28,10 @@
                         Gestion des services de votre plateforme.
                     </p>
                 </div>
-                
-                {# buton add new service #}
+
+                {# Bouton ajouter un nouveau service #}
                 <div class="mt-2 mt-md-0">
-                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white" href="{{path('app_administrateur_service_new')}}">
+                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white" href="{{ path('app_administrateur_service_new') }}">
                         <i class="bx bx-briefcase me-1"></i>
                         Ajouter services
                     </a>
@@ -51,7 +51,6 @@
                     </button>
                 </div>
             {% endfor %}
-
 
             {# ========================================== #}
             {# TABLEAU DES SERVICES #}
@@ -82,7 +81,6 @@
                     </div>
 
                 </div>
-
 
                 {# Card Body #}
                 <div class="card-body p-0">
@@ -119,7 +117,6 @@
 
                             </thead>
 
-
                             <tbody>
 
                                 {% for service in service %}
@@ -132,7 +129,6 @@
                                                 {{ loop.index }}
                                             </span>
                                         </td>
-
 
                                         {# Photo et identité #}
                                         <td>
@@ -177,8 +173,7 @@
 
                                         </td>
 
-
-                                        {# Email #}
+                                        {# Type de service #}
                                         <td>
 
                                             <div class="d-flex align-items-center">
@@ -192,8 +187,6 @@
                                             </div>
 
                                         </td>
-
-
 
                                         {# Affichage du statut du service #}
                                         <td>
@@ -213,13 +206,13 @@
 
                                                 {% elseif service.statusService == 'En attente' %}
 
-                                                    <span class="badge bg-info btn-sm">
+                                                    <span class="badge bg-warning btn-sm">
                                                         <i class="bx bx-time"></i> En attente
                                                     </span>
 
                                                 {% else %}
 
-                                                    <span class="badge bg-warning text-dark btn-sm">
+                                                    <span class="badge bg-info text-dark btn-sm">
                                                         {{ service.statusService ?? 'Statut inconnu' }}
                                                     </span>
 
@@ -244,24 +237,23 @@
 
                                                 </button>
 
-
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                                {# Voir les informations #}
-                                                <li>
-                                                    <a href="{{ path('app_administrateur_service_show', {'id': service.id}) }}"
-                                                    class="dropdown-item btn-view-service"
-                                                    data-url="{{ path('app_administrateur_service_show', {'id': service.id}) }}">
 
-                                                        <i class="bx bx-show me-2 text-info"></i>
-                                                        Voir les détails
-                                                    </a>
-                                                </li>
+                                                    {# Voir les informations #}
+                                                    <li>
+                                                        <a href="{{ path('app_administrateur_service_show', {'id': service.id}) }}"
+                                                           class="dropdown-item btn-view-service"
+                                                           data-url="{{ path('app_administrateur_service_show', {'id': service.id}) }}">
 
+                                                            <i class="bx bx-show me-2 text-info"></i>
+                                                            Voir les détails
+                                                        </a>
+                                                    </li>
 
                                                     {# Modifier #}
-                                                    {# <li>
+                                                    <li>
 
-                                                        <a href="{{ path('app_administrateur_utilisateursedit', {
+                                                        <a href="{{ path('app_administrateur_service_edit', {
                                                             'id': service.id
                                                         }) }}"
                                                            class="dropdown-item">
@@ -271,25 +263,18 @@
 
                                                         </a>
 
-                                                    </li> #}
-
+                                                    </li>
 
                                                     <li>
                                                         <hr class="dropdown-divider">
                                                     </li>
 
-
                                                     {# Supprimer #}
-                                                    {# <li class="px-3 py-1">
+                                                    <li class="px-3 py-1">
 
                                                         <form method="POST"
-                                                              action="{{ path('app_administrateur_utilisateursdelete', {'id': service.id}) }}"
+                                                              action="{{ path('app_administrateur_service_delete', {'id': service.id}) }}"
                                                               class="form-suppression">
-
-                                                            <input
-                                                                type="hidden"
-                                                                name="_token"
-                                                                value="{{ csrf_token('delete-user-' ~ service.id) }}">
 
                                                             <button type="submit"
                                                                     class="btn btn-danger btn-sm w-100">
@@ -301,7 +286,7 @@
 
                                                         </form>
 
-                                                    </li> #}
+                                                    </li>
 
                                                 </ul>
 
@@ -310,7 +295,6 @@
                                         </td>
 
                                     </tr>
-
 
                                 {% else %}
 
@@ -343,63 +327,64 @@
                 </div>
 
             </div>
-
             {# Fin Card Tableau #}
 
         </div>
 
     </div>
-
     <!-- Fin Content wrapper -->
+
     {# ========================================== #}
     {# MODAL DETAILS UTILISATEUR #}
     {# ========================================== #}
 
-<div class="modal fade"
-     id="modal"
-     data-bs-backdrop="static"
-     tabindex="-1"
-     aria-hidden="true">
+    <div class="modal fade"
+         id="modal"
+         data-bs-backdrop="static"
+         tabindex="-1"
+         aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
 
-        <div class="modal-content border-0 shadow rounded-4 overflow-hidden position-relative">
+            <div class="modal-content border-0 shadow rounded-4 overflow-hidden position-relative">
 
-            {# Bouton de fermeture flottant #}
-            <button type="button"
-                    class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white rounded-circle p-2 shadow"
-                    data-bs-dismiss="modal"
-                    aria-label="Fermer">
-            </button>
+                {# Bouton de fermeture flottant #}
+                <button type="button"
+                        class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white rounded-circle p-2 shadow"
+                        data-bs-dismiss="modal"
+                        aria-label="Fermer">
+                </button>
 
-            {# Body #}
-            <div class="modal-body p-0" id="contenuService">
+                {# Body #}
+                <div class="modal-body p-0" id="contenuService">
 
-                <div class="text-center p-5">
+                    <div class="text-center p-5">
 
-                    <div class="spinner-border text-primary"
-                         role="status">
+                        <div class="spinner-border text-primary"
+                             role="status">
+                        </div>
+
+                        <p class="mt-3 text-muted">
+                            Chargement des informations...
+                        </p>
+
                     </div>
-
-                    <p class="mt-3 text-muted">
-                        Chargement des informations...
-                    </p>
 
                 </div>
 
-            </div>
+                {# Footer #}
+                <div class="modal-footer bg-light">
 
-            {# Footer #}
-            <div class="modal-footer bg-light">
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            data-bs-dismiss="modal">
 
-                <button type="button"
-                        class="btn btn-danger btn-sm"
-                        data-bs-dismiss="modal">
+                        <i class="bx bx-x me-1"></i>
+                        Fermer
 
-                    <i class="bx bx-x me-1"></i>
-                    Fermer
+                    </button>
 
-                </button>
+                </div>
 
             </div>
 
@@ -407,146 +392,194 @@
 
     </div>
 
-</div>
 {% endblock %}
 
 {% block javascript %}
     <script>
-    // ==========================================
-    // DATATABLE
-    // ==========================================
+        // ==========================================
+        // DATATABLE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
 
-    document.addEventListener('DOMContentLoaded', function () {
+            if (typeof DataTable !== 'undefined') {
 
-        if (typeof DataTable !== 'undefined') {
+                new DataTable('#example', {
 
-            new DataTable('#example', {
+                    responsive: true,
 
-                responsive: true,
+                    autoWidth: false,
 
-                autoWidth: false,
+                    pageLength: 10,
 
-                pageLength: 10,
+                    lengthMenu: [5, 10, 25, 50, 100],
 
-                lengthMenu: [5, 10, 25, 50, 100],
+                    order: [[0, 'asc']],
 
-                order: [[0, 'asc']],
+                    language: {
+                        url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
+                    }
 
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
-                }
+                });
 
-            });
-
-        }
-
-    });
-
-    // ==========================================
-    // MODAL AJAX : DETAILS UTILISATEUR
-    // ==========================================
-
-    document.addEventListener('DOMContentLoaded', function () {
-
-        const modalElement = document.getElementById('modal');
-        const contenu = document.getElementById('contenuService');
-
-        if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
-
-            console.error('Modal Bootstrap introuvable.');
-
-            return;
-        }
-
-        const modal = new bootstrap.Modal(modalElement);
-
-        // Délégation d'événement pour les boutons du tableau
-        document.addEventListener('click', function (event) {
-
-            const button = event.target.closest('.btn-view-service');
-
-            if (!button) {
-                return;
             }
 
-            event.preventDefault();
+        });
 
-            const url = button.dataset.url;
+        // ==========================================
+        // MODAL AJAX : DETAILS UTILISATEUR
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
 
-            if (!url) {
+            const modalElement = document.getElementById('modal');
+            const contenu = document.getElementById('contenuService');
 
-                console.error('URL Service introuvable.');
+            if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
+
+                console.error('Modal Bootstrap introuvable.');
 
                 return;
             }
 
-            // Chargement
-            contenu.innerHTML = `
-                <div class="text-center p-5">
+            const modal = new bootstrap.Modal(modalElement);
 
-                    <div class="spinner-border text-primary"
-                         role="status">
-                    </div>
+            // Délégation d'événement pour les boutons du tableau
+            document.addEventListener('click', function (event) {
 
-                    <p class="mt-3 text-muted">
-                        Chargement des informations...
-                    </p>
+                const button = event.target.closest('.btn-view-service');
 
-                </div>
-            `;
-
-            modal.show();
-
-            // Requête AJAX
-            fetch(url, {
-
-                method: 'GET',
-
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'text/html'
+                if (!button) {
+                    return;
                 }
 
-            })
+                event.preventDefault();
 
-            .then(response => {
+                const url = button.dataset.url;
 
-                if (!response.ok) {
-                    throw new Error('Erreur HTTP : ' + response.status);
+                if (!url) {
+
+                    console.error('URL Service introuvable.');
+
+                    return;
                 }
 
-                return response.text();
-
-            })
-
-            .then(html => {
-
-                contenu.innerHTML = html;
-
-            })
-
-            .catch(error => {
-
-                console.error('Erreur AJAX :', error);
-
+                // Chargement
                 contenu.innerHTML = `
+                    <div class="text-center p-5">
 
-                    <div class="alert alert-danger m-3">
+                        <div class="spinner-border text-primary"
+                             role="status">
+                        </div>
 
-                        <i class="bx bx-error-circle me-2"></i>
-
-                        Impossible de charger les informations
-                        de cet service.
+                        <p class="mt-3 text-muted">
+                            Chargement des informations...
+                        </p>
 
                     </div>
-
                 `;
+
+                modal.show();
+
+                // Requête AJAX
+                fetch(url, {
+
+                    method: 'GET',
+
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'text/html'
+                    }
+
+                })
+
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error('Erreur HTTP : ' + response.status);
+                    }
+
+                    return response.text();
+
+                })
+
+                .then(html => {
+
+                    contenu.innerHTML = html;
+
+                })
+
+                .catch(error => {
+
+                    console.error('Erreur AJAX :', error);
+
+                    contenu.innerHTML = `
+
+                        <div class="alert alert-danger m-3">
+
+                            <i class="bx bx-error-circle me-2"></i>
+
+                            Impossible de charger les informations
+                            de cet service.
+
+                        </div>
+
+                    `;
+
+                });
 
             });
 
         });
 
-    });
+        // ==========================================
+        // SWEETALERT2 : CONFIRMATION SUPPRESSION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
+
+            document.addEventListener('submit', function (e) {
+
+                const form = e.target.closest('.form-suppression');
+
+                if (!form) {
+                    return;
+                }
+
+                e.preventDefault();
+
+                Swal.fire({
+
+                    title: 'Confirmer la suppression ?',
+
+                    text: 'Cette action est irréversible !',
+
+                    icon: 'warning',
+
+                    showCancelButton: true,
+
+                    confirmButtonColor: '#d33',
+
+                    cancelButtonColor: '#6c757d',
+
+                    confirmButtonText: '<i class="bx bx-trash"></i> Oui, supprimer',
+
+                    cancelButtonText: 'Annuler',
+
+                    reverseButtons: true,
+
+                    allowOutsideClick: false
+
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+
+                        form.submit();
+
+                    }
+
+                });
+
+            });
+
+        });
     </script>
 {% endblock %}
 

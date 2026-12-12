@@ -22,8 +22,7 @@ final class AdministrateurController extends AbstractController
 {
     // ==========================================
     // PAGE ADMINISTRATEUR
-    // ==========================================
-
+    // ====================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur', name: 'app_administrateur')]
     public function index(): Response
@@ -36,8 +35,7 @@ final class AdministrateurController extends AbstractController
 
     // ==========================================
     // PROFIL ADMINISTRATEUR
-    // ==========================================
-
+    // ====================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/profile', name: 'app_administrateur_profile')]
     public function profile(): Response
@@ -50,8 +48,7 @@ final class AdministrateurController extends AbstractController
 
     // ==========================================
     // LISTE DES UTILISATEURS
-    // ==========================================
-
+    // ====================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/utilisateur', name: 'app_administrateur_utilisateur')]
     public function utilisateurs(UsersRepository $usersRepository): Response
@@ -67,8 +64,7 @@ final class AdministrateurController extends AbstractController
 
     // ==========================================
     // AFFICHER LES DÉTAILS D'UN UTILISATEUR
-    // ==========================================
-
+    // ====================
     #[IsGranted('ROLE_ADMIN')]
     #[Route(
         '/administrateur/utilisateurs/{id}',
@@ -97,8 +93,7 @@ final class AdministrateurController extends AbstractController
 
     // ==========================================
     // MODIFIER UN UTILISATEUR
-    // ==========================================
-
+    // ====================
     #[IsGranted('ROLE_ADMIN')]
     #[Route(
         '/administrateur/utilisateurs/{id}/modifier',
@@ -213,11 +208,9 @@ final class AdministrateurController extends AbstractController
         );
     }
 
- 
     // ==========================================
     // SUPPRIMER UN UTILISATEUR
     // ==========================================
-
     #[IsGranted('ROLE_ADMIN')]
     #[Route(
         '/administrateur/utilisateurs/{id}/supprimer',
@@ -302,13 +295,14 @@ final class AdministrateurController extends AbstractController
         return $this->redirectToRoute('app_administrateur_utilisateur');
     }
 
-
-
     // ==========================================
     // PARTIE SERVICE DANS LA PAGE ADMINISTRATEURS
     // ==========================================
-    //find all liste des service
+    // find all liste des service
 
+    // ==========================================
+    // LISTER TOUS LES SERVICES
+    // =========================================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/services/services', name: 'app_administrateur_service_service')]
     public function services(ServicesRepository $servicesRepository): Response
@@ -322,7 +316,9 @@ final class AdministrateurController extends AbstractController
         ]);
     }
 
-    // Ajouter un nouveau service
+    // ==========================================
+    // AJOUTER UN NOUVEAU SERVICE
+    // =========================================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/services/new', name: 'app_administrateur_service_new', methods: ['GET', 'POST'])]
     public function servicesNew(
@@ -361,7 +357,9 @@ final class AdministrateurController extends AbstractController
         ]);
     }
 
-    //show service details
+    // ==========================================
+    // AFFICHER LES DÉTAILS D'UN SERVICE
+    // =========================================
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/service/show/{id}', name: 'app_administrateur_service_show',
         requirements: ['id' => '\d+'],
@@ -383,5 +381,112 @@ final class AdministrateurController extends AbstractController
         ]);
     }
 
+    // ==========================================
+    // MODIFIER UN SERVICE
+    // ==========================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/service/edit/{id}', name: 'app_administrateur_service_edit',
+        requirements: ['id' => '\d+'],
+        methods: ['GET', 'POST']
+    )]
+    public function edit(
+        int $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        ServicesRepository $serviceRepository,
+        TokenStorageInterface $tokenStorage,
+    ): Response
+    {
+        $service = $serviceRepository->find($id);
 
-}   
+        if (!$service) {
+            throw $this->createNotFoundException('Service introuvable.');
+        }
+
+        // Création du formulaire
+        $form = $this->createForm(ServiceFormType::class, $service);
+
+        // Traitement du formulaire
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Enregistrement des modifications
+            $entityManager->flush();
+
+            // Message de confirmation
+            $this->addFlash(
+                'success',
+                'Le service a été modifié avec succès.'
+            );
+
+            // Redirection après modification
+            return $this->redirectToRoute(
+                'app_administrateur_service_service'
+            );
+        }
+
+        return $this->render('administrateur/services/edit.html.twig', [
+            'titrepage' => 'Modification de service',
+            'service' => $service,
+            'form' => $form->createView(),
+        ]);
+    }
+
+    // ==========================================
+    // SUPPRIMER UN SERVICE
+    // =========================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/service/delete/{id}', name: 'app_administrateur_service_delete',
+        requirements: ['id' => '\d+'],
+        methods: ['POST']
+    )]
+    public function delete(
+        int $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        ServicesRepository $serviceRepository,
+    ) : Response
+    {
+        // Rechercher le service par son ID
+        $service = $serviceRepository->find($id);
+
+        if (!$service) {
+            $this->addFlash('danger', 'Service introuvable.');
+
+            return $this->redirectToRoute('app_administrateur_service_service');
+        }
+
+        try {
+
+            // Supprimer le service
+            $entityManager->remove($service);
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                'Service a été supprimé avec succès.'
+            );
+
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+
+            // Le service est lié à d'autres données
+            $this->addFlash(
+                'danger',
+                'Impossible de supprimer cet Service car il possède des données associées.'
+            );
+
+        } catch (\Throwable $e) {
+
+            // Autres erreurs
+            error_log('Erreur suppression service : ' . $e->getMessage());
+
+            $this->addFlash(
+                'danger',
+                'Une erreur est survenue lors de la suppression de cet service.'
+            );
+        }
+
+        return $this->redirectToRoute('app_administrateur_service_service');
+    }
+}

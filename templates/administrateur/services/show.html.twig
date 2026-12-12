@@ -76,13 +76,13 @@
             <div class="col-md-6 mb-2">
                 <div class="p-3 bg-light rounded h-100">
                     <small class="text-muted d-block">Prix du service (AR)</small>
-                    <strong>{{ service.prixService ?? 'Non renseigné' }}</strong>
+                    <strong>{{ service.prixService ? service.prixService|number_format(0, ',', ' ') : 'Non renseigné' }} Ariary</strong>
                 </div>
             </div>
 
             <div class="col-md-6 mb-2">
                 <div class="p-3 bg-light rounded h-100">
-                    <small class="text-muted d-block">Responsable du service</small>
+                    <small class="text-muted d-block">Responsable de création du service</small>
                     <strong>
                         {% if service.user %}
                             {{ service.user.Nom }} {{ service.user.Prenom }}
