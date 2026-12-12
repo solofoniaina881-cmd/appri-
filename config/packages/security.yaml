@@ -39,21 +39,25 @@ security:
                 path: /
 
     # Hiérarchie des rôles
+    # Aucun héritage automatique entre les rôles
     role_hierarchy:
-        ROLE_SUPER_ADMIN: ROLE_ADMIN
-        ROLE_ADMIN: ROLE_ADMIN
-        ROLE_MANAGER: ROLE_MANAGER
-        ROLE_GUIDE: ROLE_GUIDE
-        ROLE_PRESTATAIRE: ROLE_PRESTATAIRE
-        ROLE_USER: ROLE_USER
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN]
+        ROLE_ADMIN: []
+        ROLE_MANAGER: []
+        ROLE_GUIDE: []
+        ROLE_PRESTATAIRE: []
+        ROLE_USER: []
 
     # Gestion des accès
     access_control:
-        - { path: ^/login, roles: PUBLIC_ACCESS }
-        - { path: ^/register, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
+
         - { path: ^/superadmin, roles: ROLE_SUPER_ADMIN }
+        - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/manager, roles: ROLE_MANAGER }
+        - { path: ^/guide, roles: ROLE_GUIDE }
+        - { path: ^/prestataire, roles: ROLE_PRESTATAIRE }
         - { path: ^/profile, roles: ROLE_USER }
 
 when@test:

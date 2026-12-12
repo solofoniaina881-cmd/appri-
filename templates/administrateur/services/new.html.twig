@@ -1,0 +1,158 @@
+{% include 'components/pagecomponent/allheadlink.html.twig' %}
+
+{% block body %}
+
+    {# Navbar administrateur #}
+    {% include 'components/pagecomponent/navbaradmin.html.twig' %}
+
+    {# Sidebar administrateur #}
+    {% include 'components/pagecomponent/sidebaradmin.html.twig' %}
+    <div class="container-xxl flex-grow-1 container-p-y">
+        {# Titre de la page #}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <h4 class="fw-bold mb-0">
+                <i class="bx bx-plus-circle text-primary"></i>
+                Ajouter un service
+            </h4>
+
+            <a href="{{ path('app_administrateur_service_service') }}"
+            class="btn btn-secondary btn-sm">
+                <i class="bx bx-arrow-back"></i>
+                Retour
+            </a>
+
+        </div>
+        {# Messages Flash #}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bx bx-check-circle me-2"></i>
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        {% endfor %}
+        <div class="card shadow-sm">
+
+            {# En-tête #}
+            <div class="card-header">
+                <h5 class="text-primary mb-0">
+                    <i class="bx bx-info-square me-2"></i>
+                    Saisie l'informations de services
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                {# Formulaire #}
+                {{ form_start(form, attr: {
+                        enctype: 'multipart/form-data'
+                    }) }}
+
+                    {# 1. Informations personnelles #}
+                    <div class="mb-4">
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bx bx-slider-alt me-2"></i>
+                            Informations sur le service
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.nomService) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.descriptionService) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.typeService) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.disponibiliteService) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {# 2. Informations de service #}
+                    <div class="mb-4">
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bx bx-grid-alt me-2"></i>
+                            Autre Informations de service
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.prixService) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.statusService) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {# 4. Compte et service #}
+                    <div class="mb-4">
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bx bx-cog me-2"></i>
+                            Paramètres du service
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.user) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_row(form.imageFile) }}
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {# Boutons d'action #}
+                    <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                        <a href="{{ path('app_administrateur_service_service') }}"
+                        class="btn btn-danger">
+
+                            <i class="bx bx-x me-1"></i>
+                            Annuler
+
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+
+                            <i class="bx bx-save me-1"></i>
+                            Enregistrer les services
+
+                        </button>
+
+                    </div>
+
+                {{ form_end(form) }}
+
+            </div>
+        </div>        
+    </div>
+
+{% endblock %}
+
+{% include 'components/pagecomponent/allfootlink.html.twig' %}

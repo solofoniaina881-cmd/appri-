@@ -3,8 +3,11 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Users;
+use App\Entity\Services;
 use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
+use App\Repository\ServicesRepository;
+use App\Form\ServiceFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -299,4 +302,65 @@ final class AdministrateurController extends AbstractController
         return $this->redirectToRoute('app_administrateur_utilisateur');
     }
 
+
+
+    // ==========================================
+    // PARTIE SERVICE DANS LA PAGE ADMINISTRATEURS
+    // ==========================================
+    //find all liste des service
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/services/services', name: 'app_administrateur_service_service')]
+    public function services(ServicesRepository $servicesRepository): Response
+    {
+        $services = $servicesRepository->findAll();
+
+        return $this->render('administrateur/services/services.html.twig', [
+            'titrepage' => 'Liste des services',
+            'user' => $this->getUser(),
+            'service' => $services
+        ]);
+    }
+
+    // Ajouter un nouveau service
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/services/new', name: 'app_administrateur_service_new', methods: ['GET', 'POST'])]
+    public function servicesNew(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+
+        // Créer une nouvelle instance de Services
+        $service = new Services();
+
+        // Créer le formulaire
+        $form = $this->createForm(ServiceFormType::class, $service);
+
+        // Traiter les données envoyées
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Associer le service à l'utilisateur connecté
+            $service->setUser($this->getUser());
+
+            // Enregistrer dans la base de données
+            $entityManager->persist($service);
+            $entityManager->flush();
+
+            // Message de confirmation
+            $this->addFlash('success', 'Le service a été ajouté avec succès.');
+
+            // Redirection
+            return $this->redirectToRoute('app_administrateur_service_service');
+        }
+
+        return $this->render('administrateur/services/new.html.twig', [
+            'titrepage' => 'Ajouter un nouveau service',
+            'form' => $form->createView(),
+        ]);
+    }
+
+    // Affichage le Details services
+    
 }   

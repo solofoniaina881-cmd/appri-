@@ -5,7 +5,11 @@ namespace App\Entity;
 use App\Repository\ServicesRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
+#[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: ServicesRepository::class)]
 class Services
 {
@@ -26,16 +30,26 @@ class Services
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $prixService = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageService = null;
 
+    #[Vich\UploadableField(
+        mapping: 'service',
+        fileNameProperty: 'imageService'
+    )]
+    private ?File $imageFile = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTime $updatedAt = null;
+
     #[ORM\Column]
-    private ?bool $disponibiliteService = null;
+    private ?bool $disponibiliteService = false;
 
     #[ORM\Column(length: 25)]
     private ?string $statusService = null;
 
     #[ORM\ManyToOne(inversedBy: 'services')]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Users $user = null;
 
     public function getId(): ?int
@@ -96,9 +110,37 @@ class Services
         return $this->imageService;
     }
 
-    public function setImageService(string $imageService): static
+    public function setImageService(?string $imageService): static
     {
         $this->imageService = $imageService;
+
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile instanceof UploadedFile) {
+            $this->updatedAt = new \DateTime();
+        }
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTime
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTime $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }
