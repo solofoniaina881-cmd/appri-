@@ -10,12 +10,10 @@
 
     <!-- Content wrapper -->
     <div class="content-wrapper">
-
         <div class="container-xxl flex-grow-1 container-p-y">
 
             {# Titre de la page #}
             <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
-
                 <div>
                     <h4 class="fw-bold mb-1">
                         <span class="text-muted fw-light">
@@ -31,12 +29,12 @@
 
                 {# Bouton ajouter un nouveau service #}
                 <div class="mt-2 mt-md-0">
-                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white" href="{{ path('app_administrateur_service_new') }}">
+                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white"
+                       href="{{ path('app_administrateur_service_new') }}">
                         <i class="bx bx-briefcase me-1"></i>
                         Ajouter services
                     </a>
                 </div>
-
             </div>
 
             {# Messages Flash #}
@@ -60,9 +58,7 @@
 
                 {# Card Header #}
                 <div class="card-header bg-white border-bottom py-3">
-
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
                         <div>
                             <h5 class="mb-1">
                                 <i class="bx bx-briefcase me-2 text-primary"></i>
@@ -77,22 +73,16 @@
                         <span class="badge bg-label-primary p-2">
                             Total : {{ service|length }}
                         </span>
-
                     </div>
-
                 </div>
 
                 {# Card Body #}
                 <div class="card-body p-0">
-
-                    {# Conteneur responsive du tableau #}
                     <div class="table-responsive">
-
                         <table class="table table-hover align-middle mb-0 w-100"
                                id="example">
 
                             <thead class="table-light">
-
                                 <tr>
                                     <th class="text-center" style="width: 60px;">
                                         #
@@ -114,15 +104,11 @@
                                         Actions
                                     </th>
                                 </tr>
-
                             </thead>
 
                             <tbody>
-
                                 {% for service in service %}
-
                                     <tr>
-
                                         {# Numéro #}
                                         <td class="text-center">
                                             <span class="text-muted fw-semibold">
@@ -132,11 +118,8 @@
 
                                         {# Photo et identité #}
                                         <td>
-
                                             <div class="d-flex align-items-center">
-
                                                 {% if service.imageService %}
-
                                                     <img
                                                         src="{{ asset('images/service/' ~ service.imageService) }}"
                                                         class="rounded-circle border me-3 flex-shrink-0"
@@ -144,21 +127,15 @@
                                                         height="42"
                                                         style="object-fit: cover;"
                                                         alt="Photo service">
-
                                                 {% else %}
-
                                                     <div class="avatar avatar-sm me-3 flex-shrink-0">
-
                                                         <span class="avatar-initial rounded-circle bg-label-primary">
-                                                            <i class="bx bx-user"></i>
+                                                            <i class="bx bx-briefcase"></i>
                                                         </span>
-
                                                     </div>
-
                                                 {% endif %}
 
                                                 <div class="min-w-0">
-
                                                     <strong class="d-block text-heading">
                                                         {{ service.nomService ?? '-' }}
                                                     </strong>
@@ -166,75 +143,54 @@
                                                     <small class="text-muted">
                                                         ID : {{ service.id }}
                                                     </small>
-
                                                 </div>
-
                                             </div>
-
                                         </td>
 
                                         {# Type de service #}
                                         <td>
-
                                             <div class="d-flex align-items-center">
-
-                                                <i class="bx bx-envelope text-muted me-2 flex-shrink-0"></i>
+                                                <i class="bx bx-category text-muted me-2 flex-shrink-0"></i>
 
                                                 <span class="text-break">
                                                     {{ service.typeService ?? '-' }}
                                                 </span>
-
                                             </div>
-
                                         </td>
 
                                         {# Affichage du statut du service #}
                                         <td>
                                             <div class="d-flex flex-wrap gap-1">
-
                                                 {% if service.statusService == 'Actif' %}
-
-                                                    <span class="badge bg-success btn-sm">
+                                                    <span class="badge bg-success">
                                                         <i class="bx bx-check-circle"></i> Actif
                                                     </span>
-
                                                 {% elseif service.statusService == 'Inactif' %}
-
-                                                    <span class="badge bg-secondary btn-sm">
+                                                    <span class="badge bg-secondary">
                                                         <i class="bx bx-x-circle"></i> Inactif
                                                     </span>
-
-                                                {% elseif service.statusService == 'En attente' %}
-
-                                                    <span class="badge bg-warning btn-sm">
+                                                {% elseif service.statusService in ['En attente', 'En_attente'] %}
+                                                    <span class="badge bg-warning">
                                                         <i class="bx bx-time"></i> En attente
                                                     </span>
-
                                                 {% else %}
-
-                                                    <span class="badge bg-info text-dark btn-sm">
+                                                    <span class="badge bg-info text-dark">
                                                         {{ service.statusService ?? 'Statut inconnu' }}
                                                     </span>
-
                                                 {% endif %}
-
                                             </div>
                                         </td>
 
                                         {# Actions #}
                                         <td class="text-center">
-
                                             <div class="dropdown">
-
                                                 <button
                                                     type="button"
                                                     class="btn btn-sm btn-outline-primary dropdown-toggle"
                                                     data-bs-toggle="dropdown"
                                                     aria-expanded="false">
-
                                                     <i class="bx bx-cog me-1"></i>
                                                     Actions
-
                                                 </button>
 
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
@@ -244,7 +200,6 @@
                                                         <a href="{{ path('app_administrateur_service_show', {'id': service.id}) }}"
                                                            class="dropdown-item btn-view-service"
                                                            data-url="{{ path('app_administrateur_service_show', {'id': service.id}) }}">
-
                                                             <i class="bx bx-show me-2 text-info"></i>
                                                             Voir les détails
                                                         </a>
@@ -252,17 +207,11 @@
 
                                                     {# Modifier #}
                                                     <li>
-
-                                                        <a href="{{ path('app_administrateur_service_edit', {
-                                                            'id': service.id
-                                                        }) }}"
+                                                        <a href="{{ path('app_administrateur_service_edit', {'id': service.id}) }}"
                                                            class="dropdown-item">
-
                                                             <i class="bx bx-edit me-2 text-warning"></i>
                                                             Modifier
-
                                                         </a>
-
                                                     </li>
 
                                                     <li>
@@ -271,71 +220,48 @@
 
                                                     {# Supprimer #}
                                                     <li class="px-3 py-1">
-
                                                         <form method="POST"
                                                               action="{{ path('app_administrateur_service_delete', {'id': service.id}) }}"
                                                               class="form-suppression">
-
                                                             <button type="submit"
                                                                     class="btn btn-danger btn-sm w-100">
-
                                                                 <i class="bx bx-trash me-1"></i>
                                                                 Supprimer
-
                                                             </button>
-
                                                         </form>
-
                                                     </li>
-
                                                 </ul>
-
                                             </div>
-
                                         </td>
-
                                     </tr>
-
                                 {% else %}
-
                                     <tr>
-
                                         <td colspan="5" class="text-center py-5">
-
-                                            <i class="bx bx-user-x fs-1 text-muted"></i>
+                                            <i class="bx bx-briefcase fs-1 text-muted"></i>
 
                                             <h6 class="mt-2">
-                                                Aucun utilisateur enregistré.
+                                                Aucun service enregistré.
                                             </h6>
 
                                             <p class="text-muted mb-0">
-                                                Les utilisateurs apparaîtront ici après leur inscription.
+                                                Les services apparaîtront ici après leur création.
                                             </p>
-
                                         </td>
-
                                     </tr>
-
                                 {% endfor %}
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </div>
-
             </div>
             {# Fin Card Tableau #}
 
         </div>
-
     </div>
     <!-- Fin Content wrapper -->
 
     {# ========================================== #}
-    {# MODAL DETAILS UTILISATEUR #}
+    {# MODAL DETAILS SERVICE #}
     {# ========================================== #}
 
     <div class="modal fade"
@@ -345,7 +271,6 @@
          aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered modal-lg">
-
             <div class="modal-content border-0 shadow rounded-4 overflow-hidden position-relative">
 
                 {# Bouton de fermeture flottant #}
@@ -357,94 +282,78 @@
 
                 {# Body #}
                 <div class="modal-body p-0" id="contenuService">
-
                     <div class="text-center p-5">
-
-                        <div class="spinner-border text-primary"
-                             role="status">
-                        </div>
+                        <div class="spinner-border text-primary" role="status"></div>
 
                         <p class="mt-3 text-muted">
                             Chargement des informations...
                         </p>
-
                     </div>
-
                 </div>
 
                 {# Footer #}
                 <div class="modal-footer bg-light">
-
                     <button type="button"
                             class="btn btn-danger btn-sm"
                             data-bs-dismiss="modal">
-
                         <i class="bx bx-x me-1"></i>
                         Fermer
-
                     </button>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
 {% endblock %}
 
 {% block javascript %}
     <script>
-        // ==========================================
-        // DATATABLE
-        // ==========================================
         document.addEventListener('DOMContentLoaded', function () {
 
-            if (typeof DataTable !== 'undefined') {
-
-                new DataTable('#example', {
-
-                    responsive: true,
-
-                    autoWidth: false,
-
-                    pageLength: 10,
-
-                    lengthMenu: [5, 10, 25, 50, 100],
-
-                    order: [[0, 'asc']],
-
-                    language: {
-                        url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
-                    }
-
-                });
-
-            }
+            initServicesDataTable();
+            initServiceDetailsModal();
+            initDeleteConfirmation();
 
         });
 
-        // ==========================================
-        // MODAL AJAX : DETAILS UTILISATEUR
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', function () {
+        /**
+         * Initialisation du tableau DataTables.
+         */
+        function initServicesDataTable() {
+            const tableElement = document.getElementById('example');
 
+            if (!tableElement || typeof DataTable === 'undefined') {
+                console.warn('DataTables non disponible ou tableau introuvable.');
+                return;
+            }
+
+            new DataTable('#example', {
+                responsive: true,
+                autoWidth: false,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                order: [[0, 'asc']],
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
+                }
+            });
+        }
+
+        /**
+         * Initialisation de la modal AJAX de détails du service.
+         */
+        function initServiceDetailsModal() {
             const modalElement = document.getElementById('modal');
             const contenu = document.getElementById('contenuService');
 
             if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
-
                 console.error('Modal Bootstrap introuvable.');
-
                 return;
             }
 
             const modal = new bootstrap.Modal(modalElement);
 
-            // Délégation d'événement pour les boutons du tableau
             document.addEventListener('click', function (event) {
-
                 const button = event.target.closest('.btn-view-service');
 
                 if (!button) {
@@ -456,130 +365,103 @@
                 const url = button.dataset.url;
 
                 if (!url) {
-
                     console.error('URL Service introuvable.');
-
                     return;
                 }
 
-                // Chargement
-                contenu.innerHTML = `
-                    <div class="text-center p-5">
-
-                        <div class="spinner-border text-primary"
-                             role="status">
-                        </div>
-
-                        <p class="mt-3 text-muted">
-                            Chargement des informations...
-                        </p>
-
-                    </div>
-                `;
-
+                contenu.innerHTML = getServiceLoadingHtml();
                 modal.show();
 
-                // Requête AJAX
                 fetch(url, {
-
                     method: 'GET',
-
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'text/html'
                     }
-
                 })
-
                 .then(response => {
-
                     if (!response.ok) {
                         throw new Error('Erreur HTTP : ' + response.status);
                     }
 
                     return response.text();
-
                 })
-
                 .then(html => {
-
                     contenu.innerHTML = html;
-
                 })
-
                 .catch(error => {
-
                     console.error('Erreur AJAX :', error);
-
-                    contenu.innerHTML = `
-
-                        <div class="alert alert-danger m-3">
-
-                            <i class="bx bx-error-circle me-2"></i>
-
-                            Impossible de charger les informations
-                            de cet service.
-
-                        </div>
-
-                    `;
-
+                    contenu.innerHTML = getServiceErrorHtml();
                 });
-
             });
+        }
 
-        });
-
-        // ==========================================
-        // SWEETALERT2 : CONFIRMATION SUPPRESSION
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', function () {
-
-            document.addEventListener('submit', function (e) {
-
-                const form = e.target.closest('.form-suppression');
+        /**
+         * Initialisation de la confirmation de suppression avec SweetAlert2.
+         */
+        function initDeleteConfirmation() {
+            document.addEventListener('submit', function (event) {
+                const form = event.target.closest('.form-suppression');
 
                 if (!form) {
                     return;
                 }
 
-                e.preventDefault();
+                event.preventDefault();
 
-                Swal.fire({
-
-                    title: 'Confirmer la suppression ?',
-
-                    text: 'Cette action est irréversible !',
-
-                    icon: 'warning',
-
-                    showCancelButton: true,
-
-                    confirmButtonColor: '#d33',
-
-                    cancelButtonColor: '#6c757d',
-
-                    confirmButtonText: '<i class="bx bx-trash"></i> Oui, supprimer',
-
-                    cancelButtonText: 'Annuler',
-
-                    reverseButtons: true,
-
-                    allowOutsideClick: false
-
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-
+                if (typeof Swal === 'undefined') {
+                    if (window.confirm('Confirmer la suppression de ce service ?')) {
                         form.submit();
-
                     }
 
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Confirmer la suppression ?',
+                    text: 'Cette action est irréversible !',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="bx bx-trash"></i> Oui, supprimer',
+                    cancelButtonText: 'Annuler',
+                    reverseButtons: true,
+                    allowOutsideClick: false
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
                 });
-
             });
+        }
 
-        });
+        /**
+         * HTML de chargement affiché dans la modal.
+         */
+        function getServiceLoadingHtml() {
+            return `
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+
+                    <p class="mt-3 text-muted">
+                        Chargement des informations...
+                    </p>
+                </div>
+            `;
+        }
+
+        /**
+         * HTML d'erreur affiché dans la modal.
+         */
+        function getServiceErrorHtml() {
+            return `
+                <div class="alert alert-danger m-3">
+                    <i class="bx bx-error-circle me-2"></i>
+                    Impossible de charger les informations de ce service.
+                </div>
+            `;
+        }
     </script>
 {% endblock %}
 

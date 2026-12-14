@@ -4,10 +4,12 @@ namespace App\Controller;
 
 use App\Entity\Users;
 use App\Repository\UsersRepository;
+use App\Repository\ServicesRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+
 
 final class HomeController extends AbstractController
 {
@@ -56,11 +58,49 @@ final class HomeController extends AbstractController
 
     //services
     #[Route('/service', name: 'app_service')]
-    public function services(): Response{
+    public function services(
+        ServicesRepository $serviceRepository
+    ): Response
+    {
+        // Récupérer tous les services
+        $services = $serviceRepository->findAll();
+
         return $this->render('home/service.html.twig', [
-            'titrepage' => 'Appri+.Trek Service'
+            'titrepage' => 'Nos services',
+            'services' => $services,
         ]);
     }
+
+    // ==========================================
+    // AFFICHER LES DÉTAILS D'UN SERVICE
+    // ==========================================
+    #[Route(
+        '/service/{id}',
+        name: 'app_service_show',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function servicesShow(
+        int $id,
+        ServicesRepository $serviceRepository
+    ): Response {
+
+        // Récupérer le service selon son ID
+        $service = $serviceRepository->find($id);
+
+        // Vérifier si le service existe
+        if (!$service) {
+            throw $this->createNotFoundException('Service introuvable.');
+        }
+
+        // Afficher les détails du service
+        return $this->render('home/showservice.html.twig', [
+            'titrepage' => 'Détails du service',
+            'service' => $service,
+        ]);
+    }
+
+
 
     //contact
     #[Route('/contact', name: 'app_contact')]

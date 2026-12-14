@@ -4,10 +4,13 @@ namespace App\Controller\Admin;
 
 use App\Entity\Users;
 use App\Entity\Services;
+use App\Entity\Offre;
 use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
 use App\Repository\ServicesRepository;
+use App\Repository\OffreRepository;
 use App\Form\ServiceFormType;
+use App\Form\OffreFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -368,7 +371,8 @@ final class AdministrateurController extends AbstractController
     public function showService(
         int $id,
         ServicesRepository $servicesRepository
-    ): Response {
+    ): Response 
+    {
         $service = $servicesRepository->find($id);
 
         if (!$service) {
@@ -489,4 +493,194 @@ final class AdministrateurController extends AbstractController
 
         return $this->redirectToRoute('app_administrateur_service_service');
     }
+
+    // ==========================================
+    // CONTROLLEUR SUR L' OFFRE
+    // ==========================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/offre', name: 'app_administrateur_offre')]
+    public function offre(OffreRepository $offreRepository) : Response
+    {
+        $offre = $offreRepository->findAll();
+        return $this->render('administrateur/offre/index.html.twig', [
+            'titrepage' => 'Créer une offre promotionnelle',
+            'user' => $this->getUser(),
+            'offre' => $offre
+        ]);
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/offre/new', name: 'app_administrateur_offre_new')]
+    public function newOffre(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ) : Response
+    {
+        $offre = new Offre();
+
+        $form =$this->createForm(OffreFormType::class, $offre);
+
+        $form->handleRequest($request);
+
+        if($form->isSubmitted() && $form->isValid()){
+
+            $entityManager->persist($offre);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'L\'Offre a été ajouté avec succes');
+
+            return $this->redirectToRoute('app_administrateur_offre');
+        }
+
+        return $this->render('administrateur/offre/new.html.twig', [
+            'titrepage' => 'Creation d\'une offre',
+            'form' => $form->createView()
+        ]);
+    }
+
+
+    // Afficher les détails d'une offre
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route(
+        '/administrateur/offre/show/{id}',
+        name: 'app_administrateur_offre_show',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function showOffre(
+        int $id,
+        OffreRepository $offreRepository
+    ): Response
+    {
+        // Récupérer l'offre par son identifiant
+        $offre = $offreRepository->find($id);
+
+        if (!$offre) {
+            throw $this->createNotFoundException(
+                'L\'offre est introuvable.'
+            );
+        }
+
+        return $this->render('administrateur/offre/show.html.twig', [
+            'titrepage' => 'Détails de l\'offre',
+            'offre' => $offre
+        ]);
+    }
+
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/offre/edit/{id}', name: 'app_administrateur_offre_edit',         
+        requirements: ['id' => '\d+'],
+        methods: ['GET', 'POST'])]
+    public function editOffre(
+        int $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        OffreRepository $offreRepository,
+    ): Response
+    { 
+        $offre = $offreRepository->find($id);
+
+        if(!$offre){
+            throw $this->createNotFoundException('l\'Offre Introuvable.');
+        }
+       // Création du formulaire
+        $form = $this->createForm(OffreFormType::class, $offre);
+
+        // Traitement du formulaire
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Enregistrement des modifications
+            $entityManager->flush();
+
+            // Message de confirmation
+            $this->addFlash(
+                'success',
+                'L\'offre a été modifié avec succès.'
+            );
+
+            // Redirection après modification
+            return $this->redirectToRoute(
+                'app_administrateur_offre'
+            );
+        }
+
+        return $this->render('administrateur/offre/edit.html.twig', [
+            'titrepage' => 'Modifier un offre',
+            'offre' => $offre,
+            'form' => $form->createView(),
+        ]);
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/offre/delete/{id}', name: 'app_administrateur_offre_delete',
+        requirements: ['id' => '\d+'],
+        methods: ['POST']
+    )]
+    public function deleteOffre(
+        int $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        OffreRepository $offreRepository,
+    ) : Response
+    {
+        // Rechercher les offres par son ID
+        $offre = $offreRepository->find($id);
+
+        if (!$offre) {
+            $this->addFlash('danger', 'L\'Offre introuvable.');
+
+            return $this->redirectToRoute('app_administrateur_offre');
+        }
+
+        try {
+
+            // Supprimer le offre
+            $entityManager->remove($offre);
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                'L\'offre a été supprimé avec succès.'
+            );
+
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+
+            // Le offre est lié à d'autres données
+            $this->addFlash(
+                'danger',
+                'Impossible de supprimer cet Offre car il possède des données associées.'
+            );
+
+        } catch (\Throwable $e) {
+
+            // Autres erreurs
+            error_log('Erreur suppression offre : ' . $e->getMessage());
+
+            $this->addFlash(
+                'danger',
+                'Une erreur est survenue lors de la suppression de cet offre.'
+            );
+        }
+
+        return $this->redirectToRoute('app_administrateur_offre');
+    }
+
+
+     //====================================
+    // PARTIE SUR FORMATION DANS APRI+.TREK
+    //====================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/formation', name: 'app_administrateur_formation')]
+    public function formation(FormationRepository $formationRepository): Response
+    {
+        return $this->render('administrateur/formation/index.html.twig', [
+            'titrepage' => 'Bienvenue sur la page de formation'
+        ]);
+    }
+
+
+
 }
