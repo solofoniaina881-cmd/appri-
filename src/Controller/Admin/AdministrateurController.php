@@ -9,6 +9,7 @@ use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
 use App\Repository\ServicesRepository;
 use App\Repository\OffreRepository;
+use App\Repository\FormationRepository;
 use App\Form\ServiceFormType;
 use App\Form\OffreFormType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -676,8 +677,11 @@ final class AdministrateurController extends AbstractController
     #[Route('/administrateur/formation', name: 'app_administrateur_formation')]
     public function formation(FormationRepository $formationRepository): Response
     {
+        $formation = $formationRepository->findAll();
         return $this->render('administrateur/formation/index.html.twig', [
-            'titrepage' => 'Bienvenue sur la page de formation'
+            'titrepage' => 'Bienvenue sur la page de formation',
+            'user' => $this->getUser(),
+            'service' => $services
         ]);
     }
 
