@@ -1,0 +1,817 @@
+
+{% include 'components/headpage.html.twig' %}
+
+{% block body %}
+
+    {# NAVBAR #}
+    {% include 'components/navbar.html.twig' %}
+
+    {# EN-TETE #}
+    <header class="page-header">
+        <div class="container">
+            <h1 class="mb-3">Inscription à une formation</h1>
+
+            <div class="breadcrumb-custom">
+                <a href="{{ path('app_service') }}">Maison</a>
+                <span>/</span>
+                <span class="active">Formation</span>
+            </div>
+        </div>
+    </header>
+
+    {# INTRODUCTION #}
+    <section class="section pb-0">
+        <div class="container">
+            <div class="row section-header justify-content-center text-center">
+                <div class="col-lg-7 reveal">
+                    <span class="eyebrow">Nos formations</span>
+
+                    <h2 class="section-title">
+                        Développez vos compétences, bâtissez votre avenir !
+                    </h2>
+
+                    <p class="section-subtitle mx-auto">
+                        Découvrez nos formations, enrichissez vos connaissances
+                        et donnez une nouvelle dimension à votre carrière.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# FORMULAIRE D'INSCRIPTION #}
+    <div class="container py-5">
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="card border-0 shadow rounded-4 overflow-hidden">
+                    <div class="card-body p-4 p-md-5">
+
+                        {# TITRE #}
+                        <div class="text-center mb-4">
+                            <div class="mb-3">
+                                <i class="bi bi-mortarboard-fill text-primary"
+                                   style="font-size: 45px;"></i>
+                            </div>
+
+                            <h2 class="fw-bold text-primary">
+                                Inscription à une formation
+                            </h2>
+
+                            <p class="text-muted">
+                                Complétez les trois étapes pour confirmer votre inscription.
+                            </p>
+                        </div>
+
+                        {# MESSAGES FLASH #}
+                        {% for message in app.flashes('success') %}
+                            <div class="alert alert-success alert-dismissible fade show">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close"
+                                        data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+
+                        {% for message in app.flashes('danger') %}
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close"
+                                        data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+
+                        {# PROGRESSION #}
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="step-label active" id="label1">
+                                <i class="bi bi-person me-1"></i>
+                                1. Informations
+                            </span>
+
+                            <span class="step-label" id="label2">
+                                <i class="bi bi-book me-1"></i>
+                                2. Formation
+                            </span>
+
+                            <span class="step-label" id="label3">
+                                <i class="bi bi-credit-card me-1"></i>
+                                3. Paiement
+                            </span>
+                        </div>
+
+                        <div class="progress mb-4" style="height: 8px;">
+                            <div class="progress-bar bg-primary"
+                                 id="progressBar"
+                                 role="progressbar"
+                                 style="width: 33.33%;">
+                            </div>
+                        </div>
+
+                        {# FORM START #}
+                        {{ form_start(form, {
+                            attr: {
+                                id: 'inscriptionForm',
+                                novalidate: 'novalidate'
+                            }
+                        }) }}
+
+                        {{ form_errors(form) }}
+
+                        {# =====================================
+                           ETAPE 1 : INFORMATIONS PERSONNELLES
+                        ====================================== #}
+
+                        <div class="form-step active" id="step1">
+
+                            <h5 class="fw-bold mb-4 text-dark">
+                                <i class="bi bi-person-circle text-primary me-2"></i>
+                                Informations personnelles
+                            </h5>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_row(form.nomParticipant, {
+                                        label: 'Nom',
+                                        attr: {
+                                            class: 'form-control',
+                                            placeholder: 'Votre nom'
+                                        }
+                                    }) }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_row(form.prenomParticipant, {
+                                        label: 'Prénom',
+                                        attr: {
+                                            class: 'form-control',
+                                            placeholder: 'Votre prénom'
+                                        }
+                                    }) }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_row(form.emailParticipant, {
+                                        label: 'Adresse e-mail',
+                                        attr: {
+                                            class: 'form-control',
+                                            placeholder: 'exemple@email.com'
+                                        }
+                                    }) }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_row(form.telephonParticipant, {
+                                        label: 'Téléphone',
+                                        attr: {
+                                            class: 'form-control',
+                                            placeholder: 'Votre numéro de téléphone'
+                                        }
+                                    }) }}
+                                </div>
+
+                            </div>
+
+                            <div class="text-end mt-4">
+                                <button type="button"
+                                        class="btn btn-primary px-4"
+                                        onclick="nextStep(1)">
+                                    Suivant
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                        {# =====================================
+                           ETAPE 2 : FORMATION
+                        ====================================== #}
+
+                        <div class="form-step" id="step2">
+
+                            <h5 class="fw-bold mb-4 text-dark">
+                                <i class="bi bi-book text-primary me-2"></i>
+                                Formation choisie
+                            </h5>
+
+                            {% if formation is defined and formation %}
+
+                                <div class="card border-0 shadow-sm bg-light rounded-3 mb-4">
+                                    <div class="card-body">
+
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="bi bi-mortarboard-fill fs-2 text-primary me-3"></i>
+
+                                            <div>
+                                                <h5 class="fw-bold mb-1">
+                                                    {{ formation.nomFormation }}
+                                                </h5>
+
+                                                <span class="badge bg-primary">
+                                                    {{ formation.codeFormation }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <p class="text-muted mb-3">
+                                            {{ formation.descriptionFormation }}
+                                        </p>
+
+                                        <div class="row">
+
+                                            <div class="col-md-6 mb-2">
+                                                <i class="bi bi-calendar-event text-primary me-2"></i>
+                                                <strong>Date début :</strong>
+                                                {{ formation.dateDebutF
+                                                    ? formation.dateDebutF|date('d/m/Y')
+                                                    : 'Non définie' }}
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <i class="bi bi-calendar-check text-primary me-2"></i>
+                                                <strong>Date fin :</strong>
+                                                {{ formation.dateFinF
+                                                    ? formation.dateFinF|date('d/m/Y')
+                                                    : 'Non définie' }}
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <i class="bi bi-clock text-primary me-2"></i>
+                                                <strong>Durée :</strong>
+                                                {{ formation.dureeFormation }}
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <i class="bi bi-geo-alt text-primary me-2"></i>
+                                                <strong>Lieu :</strong>
+                                                {{ formation.lieuFormation }}
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {# DATE ET FRAIS #}
+                                <div class="row">
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">
+                                            Date d'inscription
+                                        </label>
+
+                                        <input type="text"
+                                               class="form-control"
+                                               value="{{ 'now'|date('d/m/Y') }}"
+                                               readonly>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">
+                                            Frais de formation
+                                        </label>
+
+                                        <div class="input-group">
+                                            <input type="text"
+                                                   class="form-control fw-bold text-primary"
+                                                   value="{{ formation.fraisFormation|default(0)|number_format(0, ',', ' ') }}"
+                                                   readonly>
+                                            <span class="input-group-text">Ar</span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="alert alert-danger">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Aucune formation sélectionnée.
+                                </div>
+
+                            {% endif %}
+
+                            <div class="alert alert-info rounded-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Vérifiez les informations de votre formation
+                                avant de continuer.
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="prevStep(2)">
+                                    <i class="bi bi-arrow-left me-2"></i>
+                                    Précédent
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-primary px-4"
+                                        onclick="nextStep(2)">
+                                    Suivant
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        {# =====================================
+                           ETAPE 3 : PAIEMENT
+                        ====================================== #}
+
+                        <div class="form-step" id="step3">
+
+                            <h5 class="fw-bold mb-4 text-dark">
+                                <i class="bi bi-credit-card text-primary me-2"></i>
+                                Informations de paiement
+                            </h5>
+
+                            <div class="row">
+
+                                {# MODE DE PAIEMENT #}
+                                <div class="col-md-6 mb-3">
+                                    {{ form_row(form.modePaiement, {
+                                        label: 'Mode de paiement',
+                                        attr: {
+                                            class: 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+
+                                {# MONTANT PAYE #}
+                                <div class="col-md-6 mb-3">
+
+                                    {{ form_label(form.motantPayer, 'Montant payé', {
+                                        label_attr: {
+                                            class: 'form-label fw-semibold'
+                                        }
+                                    }) }}
+
+                                    <div class="input-group">
+
+                                        {{ form_widget(form.motantPayer, {
+                                            attr: {
+                                                id: 'montantPaye',
+                                                class: 'form-control',
+                                                placeholder: 'Saisir le montant payé',
+                                                min: '0',
+                                                step: '0.01',
+                                                required: true
+                                            }
+                                        }) }}
+
+                                        <span class="input-group-text">Ar</span>
+                                    </div>
+
+                                    {{ form_errors(form.motantPayer) }}
+
+                                    <small class="text-muted">
+                                        Saisissez le montant réellement payé.
+                                    </small>
+                                </div>
+
+                                {# FRAIS DE FORMATION #}
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label fw-semibold">
+                                        Frais de formation
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <input type="text"
+                                               id="fraisAffichage"
+                                               class="form-control fw-bold text-primary"
+                                               value="{{ formation.fraisFormation|default(0)|number_format(0, ',', ' ') }}"
+                                               data-frais="{{ formation.fraisFormation|default(0) }}"
+                                               readonly>
+
+                                        <span class="input-group-text">Ar</span>
+                                    </div>
+                                </div>
+
+                                {# RESTE A PAYER #}
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label fw-semibold">
+                                        Reste à payer
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <input type="text"
+                                               id="restePayer"
+                                               class="form-control fw-bold text-danger"
+                                               value="{{ formation.fraisFormation|default(0)|number_format(0, ',', ' ') }}"
+                                               readonly>
+
+                                        <span class="input-group-text">Ar</span>
+                                    </div>
+
+                                    <small id="messagePaiement" class="text-muted">
+                                        Le reste sera calculé automatiquement.
+                                    </small>
+                                </div>
+
+                                {# REFERENCE #}
+                                <div class="col-md-12 mb-3">
+                                    {{ form_row(form.referencePaiement, {
+                                        label: 'Référence de paiement',
+                                        attr: {
+                                            class: 'form-control',
+                                            placeholder: 'Référence de transaction'
+                                        }
+                                    }) }}
+                                </div>
+
+                                {# OBSERVATION #}
+                                <div class="col-md-12 mb-3">
+                                    {{ form_row(form.observation, {
+                                        label: 'Observation',
+                                        attr: {
+                                            class: 'form-control',
+                                            rows: 3,
+                                            placeholder: 'Informations complémentaires'
+                                        }
+                                    }) }}
+                                </div>
+
+                            </div>
+
+                            {# INFORMATION VALIDATION #}
+                            <div class="alert alert-warning rounded-3">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                Votre inscription sera soumise à validation
+                                par notre administration.
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="prevStep(3)">
+                                    <i class="bi bi-arrow-left me-2"></i>
+                                    Précédent
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-success px-4">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Confirmer mon inscription
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        {{ form_end(form) }}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {# FOOTER #}
+    {% include 'components/footpage.html.twig' %}
+
+{% endblock %}
+
+{# ==========================================
+   JAVASCRIPT
+========================================== #}
+
+{% block javascript %}
+
+<script>
+
+// ==========================================
+// NAVIGATION ENTRE LES TROIS ETAPES
+// ==========================================
+
+let currentStep = 1;
+
+function showStep(step) {
+
+    document.querySelectorAll('.form-step').forEach(element => {
+        element.classList.remove('active');
+    });
+
+    document.getElementById('step' + step).classList.add('active');
+
+    document.querySelectorAll('.step-label').forEach(element => {
+        element.classList.remove('active');
+    });
+
+    document.getElementById('label' + step).classList.add('active');
+
+    document.getElementById('progressBar').style.width =
+        (step * 100 / 3) + '%';
+
+    currentStep = step;
+
+    window.scrollTo({
+        top: document.querySelector('.card').offsetTop - 100,
+        behavior: 'smooth'
+    });
+}
+
+// ==========================================
+// VALIDATION AVANT PASSAGE A L'ETAPE SUIVANTE
+// ==========================================
+
+function nextStep(step) {
+
+    const current = document.getElementById('step' + step);
+
+    const fields = current.querySelectorAll(
+        'input:not([type="hidden"]), select, textarea'
+    );
+
+    for (const field of fields) {
+
+        if (field.disabled || field.readOnly) {
+            continue;
+        }
+
+        if (!field.checkValidity()) {
+            field.reportValidity();
+            field.focus();
+            return;
+        }
+    }
+
+    showStep(step + 1);
+}
+
+// ==========================================
+// RETOUR A L'ETAPE PRECEDENTE
+// ==========================================
+
+function prevStep(step) {
+    showStep(step - 1);
+}
+
+// ==========================================
+// CALCUL AUTOMATIQUE DU RESTE A PAYER
+// ==========================================
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const fraisElement = document.getElementById('fraisAffichage');
+    const montantElement = document.getElementById('montantPaye');
+    const resteElement = document.getElementById('restePayer');
+    const messageElement = document.getElementById('messagePaiement');
+    const formulaire = document.getElementById('inscriptionForm');
+
+    if (!fraisElement || !montantElement || !resteElement ||
+        !messageElement || !formulaire) {
+
+        console.error('Les champs de paiement sont introuvables.');
+        return;
+    }
+
+    // Récupération des frais de formation
+    function convertirMontant(valeur) {
+
+        const montant = String(valeur ?? '')
+            .replace(/\s/g, '')
+            .replace(',', '.');
+
+        return montant === '' ? 0 : Number(montant);
+    }
+
+    const frais = convertirMontant(fraisElement.dataset.frais);
+
+    // Formatage des montants
+    function formaterMontant(montant) {
+
+        return new Intl.NumberFormat('fr-FR', {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 0
+        }).format(montant);
+    }
+
+    // Fonction de calcul
+    function calculerRestePayer() {
+
+        const montantPaye = convertirMontant(montantElement.value);
+
+        const invalide =
+            !Number.isFinite(montantPaye) ||
+            !Number.isFinite(frais) ||
+            montantPaye < 0 ||
+            montantPaye > frais;
+
+        const reste = Math.max(0, frais - (
+            Number.isFinite(montantPaye) ? montantPaye : 0
+        ));
+
+        // Affichage du reste
+        resteElement.value = formaterMontant(reste);
+
+        // Validation du montant
+        let erreur = '';
+
+        if (!Number.isFinite(montantPaye)) {
+            erreur = 'Veuillez saisir un montant valide.';
+        } else if (montantPaye < 0) {
+            erreur = 'Le montant payé ne peut pas être négatif.';
+        } else if (montantPaye > frais) {
+            erreur = 'Le montant payé ne peut pas dépasser les frais de formation.';
+        }
+
+        montantElement.setCustomValidity(erreur);
+
+        // Réinitialisation des couleurs
+        resteElement.classList.remove('is-valid', 'is-invalid');
+
+        // Gestion des messages
+        if (erreur !== '') {
+
+            resteElement.classList.add('is-invalid');
+
+            messageElement.textContent =
+                erreur + ' Frais : ' + formaterMontant(frais) + ' Ar.';
+
+            messageElement.className = 'text-danger fw-semibold';
+
+        } else if (montantPaye === frais) {
+
+            resteElement.classList.add('is-valid');
+
+            messageElement.textContent =
+                'Formation entièrement payée !';
+
+            messageElement.className = 'text-success fw-semibold';
+
+        } else if (montantPaye > 0) {
+
+            resteElement.classList.add('is-valid');
+
+            messageElement.textContent =
+                'Paiement partiel. Reste à payer : ' +
+                formaterMontant(reste) + ' Ar.';
+
+            messageElement.className = 'text-primary fw-semibold';
+
+        } else {
+
+            messageElement.textContent =
+                'Aucun paiement effectué. Montant restant : ' +
+                formaterMontant(reste) + ' Ar.';
+
+            messageElement.className = 'text-muted';
+        }
+
+        return erreur === '';
+    }
+
+    // Calcul à chaque saisie
+    montantElement.addEventListener('input', calculerRestePayer);
+
+    // Calcul initial
+    calculerRestePayer();
+
+    // ==========================================
+    // VERIFICATION AVANT ENVOI
+    // ==========================================
+
+    formulaire.addEventListener('submit', function (event) {
+
+        if (!calculerRestePayer() || !formulaire.checkValidity()) {
+
+            event.preventDefault();
+
+            const champInvalide = formulaire.querySelector(':invalid');
+
+            if (champInvalide) {
+
+                const etape = champInvalide.closest('.form-step');
+
+                if (etape) {
+                    const numeroEtape = Number(
+                        etape.id.replace('step', '')
+                    );
+
+                    showStep(numeroEtape);
+                }
+
+                champInvalide.reportValidity();
+                champInvalide.focus();
+            }
+        }
+    });
+
+});
+
+</script>
+
+{% endblock %}
+
+{# ==========================================
+   STYLE CSS
+========================================== #}
+
+<style>
+
+/* ETAPES DU FORMULAIRE */
+
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+    animation: fadeIn .35s ease;
+}
+
+/* LABELS DE PROGRESSION */
+
+.step-label {
+    font-size: 13px;
+    color: #999;
+    font-weight: 600;
+    transition: all .3s ease;
+}
+
+.step-label.active {
+    color: #0d6efd;
+}
+
+/* CHAMPS */
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    padding: 11px 13px;
+    border: 1px solid #dee2e6;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .12);
+}
+
+/* INPUT GROUP */
+
+.input-group-text {
+    border-radius: 0 8px 8px 0;
+    font-weight: 600;
+    background: #f8f9fa;
+}
+
+/* PROGRESSION */
+
+.progress {
+    border-radius: 20px;
+    overflow: hidden;
+    background: #e9ecef;
+}
+
+.progress-bar {
+    transition: width .4s ease;
+}
+
+/* VALIDATION */
+
+.is-valid {
+    border-color: #198754 !important;
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+}
+
+/* BOUTONS */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all .25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>

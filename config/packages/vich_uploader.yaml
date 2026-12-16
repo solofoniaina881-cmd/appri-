@@ -3,12 +3,16 @@ vich_uploader:
 
     mappings:
         users:
-           uri_prefix: /images/users
-           upload_destination: '%kernel.project_dir%/public/images/users'
-           namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
-           
-        service:
-           uri_prefix: /images/service
-           upload_destination: '%kernel.project_dir%/public/images/service'
-           namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            uri_prefix: /images/users
+            upload_destination: '%kernel.project_dir%/public/images/users'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
 
+        service:
+            uri_prefix: /images/service
+            upload_destination: '%kernel.project_dir%/public/images/service'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+
+        formation:
+            uri_prefix: /images/formation
+            upload_destination: '%kernel.project_dir%/public/images/formation'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer

@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Users;
 use App\Entity\Services;
 use App\Entity\Offre;
+use App\Entity\Formation;
 use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
 use App\Repository\ServicesRepository;
@@ -12,6 +13,7 @@ use App\Repository\OffreRepository;
 use App\Repository\FormationRepository;
 use App\Form\ServiceFormType;
 use App\Form\OffreFormType;
+use App\Form\FormationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -367,8 +369,7 @@ final class AdministrateurController extends AbstractController
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/service/show/{id}', name: 'app_administrateur_service_show',
         requirements: ['id' => '\d+'],
-        methods: ['GET']
-    )]
+        methods: ['GET'])]
     public function showService(
         int $id,
         ServicesRepository $servicesRepository
@@ -673,6 +674,7 @@ final class AdministrateurController extends AbstractController
      //====================================
     // PARTIE SUR FORMATION DANS APRI+.TREK
     //====================================
+    // GET ALL FORMATION
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/formation', name: 'app_administrateur_formation')]
     public function formation(FormationRepository $formationRepository): Response
@@ -681,10 +683,181 @@ final class AdministrateurController extends AbstractController
         return $this->render('administrateur/formation/index.html.twig', [
             'titrepage' => 'Bienvenue sur la page de formation',
             'user' => $this->getUser(),
-            'service' => $services
+            'formation' => $formation
         ]);
     }
 
+    //SHOW FORMATION VIA ID
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/formation/show/{id}', name:'app_administrateur_formation_show',         
+        requirements: ['id' => '\d+'],
+        methods: ['GET'])]
+    public function showFormation(int $id, FormationRepository $formationRepository, ) : Response
+    {
+        $formation = $formationRepository->find($id);
 
+        if (!$formation) {
+            throw $this->createNotFoundException(
+                'Le formation est introuvable.'
+            );
+        }
+
+        return $this->render('administrateur/formation/show.html.twig', [
+            'titrepage' => 'Details de formation',
+            'formation' => $formation
+        ]);
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/formation/new', name: 'app_administrateur_formation_new')]
+    public function newFormation(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        FormationRepository $formationRepository
+    ): Response {
+        $formation = new Formation();
+
+        $form = $this->createForm(FormationFormType::class, $formation);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $formation->setCodeFormation(
+                $this->generateCodeFormation($formationRepository)
+            );
+
+            $entityManager->persist($formation);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La formation a été ajoutée avec succès.');
+
+            return $this->redirectToRoute('app_administrateur_formation');
+        }
+
+        return $this->render('administrateur/formation/new.html.twig', [
+            'titrepage' => 'Création d\'une formation',
+            'form' => $form->createView(),
+        ]);
+    }
+
+    //code de formation
+    private function generateCodeFormation(FormationRepository $formationRepository): string
+    {
+        $annee = (new \DateTimeImmutable())->format('Y');
+        $prefixe = sprintf('FORM-%s-', $annee);
+
+        $derniereFormation = $formationRepository->createQueryBuilder('f')
+            ->where('f.codeFormation LIKE :prefixe')
+            ->setParameter('prefixe', $prefixe . '%')
+            ->orderBy('f.codeFormation', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if ($derniereFormation === null) {
+            $numero = 1;
+        } else {
+            $dernierCode = $derniereFormation->getCodeFormation();
+            $numero = (int) substr($dernierCode, strlen($prefixe)) + 1;
+        }
+
+        return $prefixe . str_pad((string) $numero, 3, '0', STR_PAD_LEFT);
+    }
+
+    //EDIT FORMATION
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/formation/edit/{id}', name: 'app_administrateur_formation_edit',         
+        requirements: ['id' => '\d+'],
+        methods: ['GET', 'POST'])]
+    public function editFormation(int $id,Request $request, FormationRepository $formationRepository, EntityManagerInterface $entityManager) : Response
+    {
+        $formation = $formationRepository->find($id);
+        if (!$formation) {
+            throw $this->createNotFoundException(
+                'Le formation est introuvable.'
+            );
+        }
+
+        // Création du formulaire
+        $form = $this->createForm(FormationFormType::class, $formation);
+
+        // Traitement du formulaire
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Enregistrement des modifications
+            $entityManager->flush();
+
+            // Message de confirmation
+            $this->addFlash(
+                'success',
+                'Le service a été modifié avec formation.'
+            );
+
+            // Redirection après modification
+            return $this->redirectToRoute(
+                'app_administrateur_formation'
+            );
+        }
+
+        return $this->render('administrateur/formation/edit.html.twig', [
+            'titrepage' => 'Modification de formation',
+            'formation' => $formation,
+            'form' => $form->createView(),
+        ]);
+
+    }
+
+    //DELETE FORMATION
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/formation/delete/{id}', name: 'app_administrateur_formation_delete',  
+        requirements: ['id' => '\d+'],
+        methods: ['POST'])]
+    public function deleteFormation(        
+        int $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        FormationRepository $formationRepository,) : Response
+    {
+        // Rechercher les offres par son ID
+        $formation = $formationRepository->find($id);
+
+        if (!$formation) {
+            $this->addFlash('danger', 'Le formation introuvable.');
+            return $this->redirectToRoute('app_administrateur_formation');
+        }
+
+        try {
+
+            // Supprimer le formation
+            $entityManager->remove($formation);
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                'Le formation a été supprimé avec succès.'
+            );
+
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+
+            // Le formation est lié à d'autres données
+            $this->addFlash(
+                'danger',
+                'Impossible de supprimer cet formation car il possède des données associées.'
+            );
+
+        } catch (\Throwable $e) {
+
+            // Autres erreurs
+            error_log('Erreur suppression formation : ' . $e->getMessage());
+
+            $this->addFlash(
+                'danger',
+                'Une erreur est survenue lors de la suppression de cet formation.'
+            );
+        }
+
+        return $this->redirectToRoute('app_administrateur_formation');
+    }
 
 }

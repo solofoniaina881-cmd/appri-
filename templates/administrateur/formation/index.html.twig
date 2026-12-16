@@ -13,45 +13,41 @@
         <div class="container-xxl flex-grow-1 container-p-y">
 
             {# Titre de la page #}
-            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h4 class="fw-bold mb-1">
                         <span class="text-muted fw-light">Administration /</span>
-                        formations
+                        Formations
                     </h4>
                     <p class="text-muted mb-0">
-                        Gestion des formations de votre plateforme.
+                        Gérez les formations de votre plateforme.
                     </p>
                 </div>
 
-                {# Bouton ajouter une nouvelle formation #}
-                <div class="mt-2 mt-md-0">
-                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white"
-                       href="{{ path('app_administrateur_formation_new') }}">
-                        <i class="bx bx-briefcase me-1"></i>
-                        Ajouter formation
-                    </a>
-                </div>
+                <a class="btn btn-primary btn-sm px-3 py-2 text-white"
+                   href="{{ path('app_administrateur_formation_new') }}">
+                    <i class="bx bx-plus-circle me-1"></i>
+                    Ajouter une formation
+                </a>
             </div>
 
             {# Messages Flash #}
             {% for message in app.flashes('success') %}
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="bx bx-check-circle me-2"></i>
-                    {{ message }}
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center">
+                    <i class="bx bx-check-circle me-2 fs-5"></i>
+                    <span>{{ message }}</span>
                     <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert">
+                            class="btn-close ms-auto"
+                            data-bs-dismiss="alert"
+                            aria-label="Fermer">
                     </button>
                 </div>
             {% endfor %}
 
-            {# ========================================== #}
-            {# TABLEAU DES formationS #}
-            {# ========================================== #}
+            {# Tableau des formations #}
             <div class="card shadow-sm border-0">
 
-                {# Card Header #}
+                {# En-tête de la carte #}
                 <div class="card-header bg-white border-bottom py-3">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div>
@@ -60,29 +56,33 @@
                                 Table des formations
                             </h5>
                             <small class="text-muted">
-                                Liste des formations inscrites sur la plateforme.
+                                Liste des formations enregistrées sur la plateforme.
                             </small>
                         </div>
-                        <span class="badge bg-label-primary p-2">
+
+                        <span class="badge bg-label-primary px-3 py-2">
                             Total : {{ formation|length }}
                         </span>
                     </div>
                 </div>
 
-                {# Card Body #}
+                {# Corps de la carte #}
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 w-100"
+                        <table class="table table-hover table-striped align-middle mb-0 w-100"
                                id="example">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="text-center" style="width: 60px;">#</th>
-                                    <th style="min-width: 220px;">Nom formation</th>
-                                    <th style="min-width: 220px;">Type formation</th>
-                                    <th style="min-width: 220px;">Destinations</th>
-                                    <th style="min-width: 220px;">Durée formation</th>
-                                    <th style="min-width: 150px;">Status</th>
-                                    <th class="text-center" style="width: 130px;">Actions</th>
+                                    <th class="text-center" style="width: 55px;">#</th>
+                                    <th style="min-width: 150px;">Code</th>
+                                    <th style="min-width: 260px;">Formation</th>
+                                    <th style="min-width: 160px;">Type</th>
+                                    <th style="min-width: 150px;">Niveau</th>
+                                    <th style="min-width: 160px;">Domaine</th>
+                                    <th style="min-width: 130px;">Durée</th>
+                                    <th style="min-width: 140px;">Frais</th>
+                                    <th style="min-width: 150px;">Statut</th>
+                                    <th class="text-center" style="width: 120px;">Actions</th>
                                 </tr>
                             </thead>
 
@@ -90,18 +90,41 @@
                                 {% for formation in formation %}
                                     <tr>
                                         {# Numéro #}
-                                        <td class="text-center">
-                                            <span class="text-muted fw-semibold">
-                                                {{ loop.index }}
+                                        <td class="text-center text-muted fw-semibold">
+                                            {{ loop.index }}
+                                        </td>
+
+                                        {# Code #}
+                                        <td>
+                                            <span class="badge bg-label-secondary font-monospace">
+                                                {{ formation.codeFormation ?? '-' }}
                                             </span>
                                         </td>
 
-                                        {# Nom et identité #}
+                                        {# Nom, image et identifiant #}
                                         <td>
-                                            <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if formation.imageFormation %}
+                                                    <img src="{{ asset('images/formation/' ~ formation.imageFormation) }}"
+                                                         class="rounded-circle border flex-shrink-0"
+                                                         width="42"
+                                                         height="42"
+                                                         style="object-fit: cover;"
+                                                         loading="lazy"
+                                                         alt="Image de la formation {{ formation.nomFormation }}">
+                                                {% else %}
+                                                    <div class="avatar avatar-sm flex-shrink-0">
+                                                        <span class="avatar-initial rounded-circle bg-label-primary">
+                                                            <i class="bx bx-briefcase"></i>
+                                                        </span>
+                                                    </div>
+                                                {% endif %}
+
                                                 <div class="min-w-0">
-                                                    <strong class="d-block text-heading">
-                                                        {{ formation.codeFormation ?? '-' }}
+                                                    <strong class="d-block text-heading text-truncate"
+                                                            style="max-width: 210px;"
+                                                            title="{{ formation.nomFormation }}">
+                                                        {{ formation.nomFormation ?? '-' }}
                                                     </strong>
                                                     <small class="text-muted">
                                                         ID : {{ formation.id }}
@@ -110,74 +133,93 @@
                                             </div>
                                         </td>
 
-                                        {# Type de l'formation #}
+                                        {# Type #}
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bx bx-category text-muted me-2 flex-shrink-0"></i>
-                                                <span class="text-break">
-                                                    {{ formation.service.nomService ?? '-' }}
-                                                </span>
-                                            </div>
+                                            <span class="text-break">
+                                                {{ formation.typeFormation ?? '-' }}
+                                            </span>
                                         </td>
 
-                                        {# Destinations #}
+                                        {# Niveau #}
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bx bx-map text-muted me-2 flex-shrink-0"></i>
-                                                <span class="text-break">
-                                                    {{ formation.destinationformation ?? '-' }}
-                                                </span>
-                                            </div>
+                                            <span class="badge bg-label-info">
+                                                {{ formation.niveauFormation ?? '-' }}
+                                            </span>
+                                        </td>
+
+                                        {# Domaine #}
+                                        <td>
+                                            <span class="text-break">
+                                                {{ formation.domaineFormation ?? '-' }}
+                                            </span>
                                         </td>
 
                                         {# Durée #}
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="bx bx-time-five text-muted me-2 flex-shrink-0"></i>
-                                                <span class="text-break">
-                                                    {{ formation.dureeformation ?? '-' }}
-                                                </span>
-                                            </div>
+                                            <span class="text-nowrap">
+                                                <i class="bx bx-time-five text-muted me-1"></i>
+                                                {{ formation.dureeFormation ?? '-' }}
+                                            </span>
                                         </td>
 
-                                        {# Statut #}
+                                        {# Frais #}
+                                        <td>
+                                            {% if formation.fraisFormation is not null %}
+                                                <span class="fw-semibold text-nowrap">
+                                                    {{ formation.fraisFormation|number_format(2, ',', ' ') }} Ar
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+
+                                        {# Statuts #}
                                         <td>
                                             <div class="d-flex flex-wrap gap-1">
-                                                {% if formation.statusformation == 'Actif' %}
-                                                    <span class="badge bg-success">
-                                                        <i class="bx bx-check-circle"></i> Actif
-                                                    </span>
-                                                {% elseif formation.statusformation == 'Inactif' %}
-                                                    <span class="badge bg-secondary">
-                                                        <i class="bx bx-x-circle"></i> Inactif
-                                                    </span>
-                                                {% elseif formation.statusformation in ['En attente', 'En_attente'] %}
-                                                    <span class="badge bg-warning">
-                                                        <i class="bx bx-time"></i> En attente
-                                                    </span>
+                                                {% for status in formation.statusFormation %}
+                                                    {% if status == 'ouverte' %}
+                                                        <span class="badge bg-success">
+                                                            <i class="bx bx-check-circle me-1"></i>
+                                                            Ouverte
+                                                        </span>
+                                                    {% elseif status == 'fermee' %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="bx bx-x-circle me-1"></i>
+                                                            Fermée
+                                                        </span>
+                                                    {% elseif status == 'en_cours' %}
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bx bx-time me-1"></i>
+                                                            En cours
+                                                        </span>
+                                                    {% elseif status == 'annulee' %}
+                                                        <span class="badge bg-secondary">
+                                                            <i class="bx bx-block me-1"></i>
+                                                            Annulée
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-info text-dark">
+                                                            {{ status }}
+                                                        </span>
+                                                    {% endif %}
                                                 {% else %}
-                                                    <span class="badge bg-info text-dark">
-                                                        {{ formation.statusformation ?? 'Statut inconnu' }}
-                                                    </span>
-                                                {% endif %}
+                                                    <span class="text-muted">-</span>
+                                                {% endfor %}
                                             </div>
                                         </td>
 
                                         {# Actions #}
                                         <td class="text-center">
                                             <div class="dropdown">
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-sm btn-outline-primary dropdown-toggle"
-                                                    data-bs-toggle="dropdown"
-                                                    aria-expanded="false">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary dropdown-toggle"
+                                                        data-bs-toggle="dropdown"
+                                                        aria-expanded="false">
                                                     <i class="bx bx-cog me-1"></i>
                                                     Actions
                                                 </button>
 
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-
-                                                    {# Voir les informations #}
                                                     <li>
                                                         <a href="{{ path('app_administrateur_formation_show', {'id': formation.id}) }}"
                                                            class="dropdown-item btn-view-formation"
@@ -187,7 +229,6 @@
                                                         </a>
                                                     </li>
 
-                                                    {# Modifier #}
                                                     <li>
                                                         <a href="{{ path('app_administrateur_formation_edit', {'id': formation.id}) }}"
                                                            class="dropdown-item">
@@ -200,7 +241,6 @@
                                                         <hr class="dropdown-divider">
                                                     </li>
 
-                                                    {# Supprimer #}
                                                     <li class="px-3 py-1">
                                                         <form method="POST"
                                                               action="{{ path('app_administrateur_formation_delete', {'id': formation.id}) }}"
@@ -218,10 +258,10 @@
                                     </tr>
                                 {% else %}
                                     <tr>
-                                        <td colspan="7" class="text-center py-5">
+                                        <td colspan="10" class="text-center py-5">
                                             <i class="bx bx-briefcase fs-1 text-muted"></i>
-                                            <h6 class="mt-2">
-                                                Aucune formation enregistrée.
+                                            <h6 class="mt-3 mb-1">
+                                                Aucune formation enregistrée
                                             </h6>
                                             <p class="text-muted mb-0">
                                                 Les formations apparaîtront ici après leur création.
@@ -234,28 +274,24 @@
                     </div>
                 </div>
             </div>
-            {# Fin Card Tableau #}
 
         </div>
     </div>
     <!-- Fin Content wrapper -->
 
-    {# ========================================== #}
-    {# MODAL DETAILS formation #}
-    {# ========================================== #}
+    {# Modal détails formation #}
     <div class="modal fade"
          id="modal"
          tabindex="-1"
          aria-hidden="true"
-         aria-labelledby="modalformationLabel">
+         aria-labelledby="modalFormationLabel">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <div class="modal-content border-0 shadow rounded-4 overflow-hidden position-relative">
+            <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
 
-                {# En-tête #}
                 <div class="modal-header bg-primary text-white border-0">
-                    <h5 class="modal-title text-white" id="modalformationLabel">
+                    <h5 class="modal-title text-white" id="modalFormationLabel">
                         <i class="bx bx-briefcase me-2"></i>
-                        Détails de l'formation
+                        Détails de la formation
                     </h5>
                     <button type="button"
                             class="btn-close btn-close-white"
@@ -264,17 +300,15 @@
                     </button>
                 </div>
 
-                {# Body chargé en AJAX #}
-                <div class="modal-body p-0" id="contenuformation">
+                <div class="modal-body p-0" id="contenuFormation">
                     <div class="text-center p-5">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <p class="mt-3 text-muted">
+                        <p class="mt-3 text-muted mb-0">
                             Chargement des informations...
                         </p>
                     </div>
                 </div>
 
-                {# Footer #}
                 <div class="modal-footer bg-light">
                     <button type="button"
                             class="btn btn-danger btn-sm"
@@ -283,23 +317,25 @@
                         Fermer
                     </button>
                 </div>
+
             </div>
         </div>
     </div>
+
 {% endblock %}
 
 {% block javascript %}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            initformationsDataTable();
-            initformationDetailsModal();
+            initFormationsDataTable();
+            initFormationDetailsModal();
             initDeleteConfirmation();
         });
 
         /**
          * Initialisation du tableau DataTables.
          */
-        function initformationsDataTable() {
+        function initFormationsDataTable() {
             const tableElement = document.getElementById('example');
 
             if (!tableElement || typeof DataTable === 'undefined') {
@@ -313,6 +349,12 @@
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50, 100],
                 order: [[0, 'asc']],
+                columnDefs: [
+                    {
+                        orderable: false,
+                        targets: -1
+                    }
+                ],
                 language: {
                     url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/fr-FR.json'
                 }
@@ -320,11 +362,11 @@
         }
 
         /**
-         * Initialisation de la modal AJAX de détails de l'formation.
+         * Initialisation de la modal AJAX de détails.
          */
-        function initformationDetailsModal() {
+        function initFormationDetailsModal() {
             const modalElement = document.getElementById('modal');
-            const contenu = document.getElementById('contenuformation');
+            const contenu = document.getElementById('contenuFormation');
 
             if (!modalElement || !contenu || typeof bootstrap === 'undefined') {
                 console.error('Modal Bootstrap ou conteneur introuvable.');
@@ -333,9 +375,8 @@
 
             const modal = new bootstrap.Modal(modalElement);
 
-            // Réinitialise le contenu à la fermeture pour éviter le cache visuel
             modalElement.addEventListener('hidden.bs.modal', function () {
-                contenu.innerHTML = getformationLoadingHtml();
+                contenu.innerHTML = getFormationLoadingHtml();
             });
 
             document.addEventListener('click', function (event) {
@@ -350,11 +391,11 @@
                 const url = button.dataset.url;
 
                 if (!url) {
-                    console.error('URL de l\'formation introuvable.');
+                    console.error('URL de la formation introuvable.');
                     return;
                 }
 
-                contenu.innerHTML = getformationLoadingHtml();
+                contenu.innerHTML = getFormationLoadingHtml();
                 modal.show();
 
                 fetch(url, {
@@ -375,7 +416,7 @@
                 })
                 .catch(error => {
                     console.error('Erreur AJAX :', error);
-                    contenu.innerHTML = getformationErrorHtml();
+                    contenu.innerHTML = getFormationErrorHtml();
                 });
             });
         }
@@ -402,7 +443,7 @@
 
                 Swal.fire({
                     title: 'Confirmer la suppression ?',
-                    text: 'Cette action est irréversible !',
+                    text: 'Cette action est irréversible.',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',
@@ -420,13 +461,13 @@
         }
 
         /**
-         * HTML de chargement affiché dans la modal.
+         * HTML de chargement de la modal.
          */
-        function getformationLoadingHtml() {
+        function getFormationLoadingHtml() {
             return `
                 <div class="text-center p-5">
                     <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-3 text-muted">
+                    <p class="mt-3 text-muted mb-0">
                         Chargement des informations...
                     </p>
                 </div>
@@ -434,11 +475,11 @@
         }
 
         /**
-         * HTML d'erreur affiché dans la modal.
+         * HTML d'erreur de la modal.
          */
-        function getformationErrorHtml() {
+        function getFormationErrorHtml() {
             return `
-                <div class="alert alert-danger m-3">
+                <div class="alert alert-danger m-3 mb-0">
                     <i class="bx bx-error-circle me-2"></i>
                     Impossible de charger les informations de cette formation.
                 </div>
