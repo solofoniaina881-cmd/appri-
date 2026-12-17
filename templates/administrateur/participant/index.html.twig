@@ -1,0 +1,303 @@
+{% include 'components/pagecomponent/allheadlink.html.twig' %}
+
+{% block body %}
+
+    {# Navbar administrateur #}
+    {% include 'components/pagecomponent/navbaradmin.html.twig' %}
+
+    {# Sidebar administrateur #}
+    {% include 'components/pagecomponent/sidebaradmin.html.twig' %}
+
+    <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
+
+            {# En-tête de page #}
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">
+                        <span class="text-muted fw-light">Administration /</span>
+                        Participants à la formation
+                    </h4>
+                    <p class="text-muted mb-0">
+                        Gestion des participants de votre plateforme.
+                    </p>
+                </div>
+
+                <div class="mt-2 mt-md-0">
+                    <a class="btn btn-primary btn-sm fs-6 p-2 text-white" href="#">
+                        <i class="bx bx-user-plus me-1"></i>
+                        Ajouter un participant
+                    </a>
+                </div>
+            </div>
+
+            {# Messages Flash #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bx bx-check-circle me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {# Filtres par statut #}
+            <div class="d-flex flex-wrap gap-2 mb-4" id="statusFilters">
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn active" data-filter="all">
+                    <i class="bx bx-list-ul me-1"></i> Tous
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-warning filter-btn" data-filter="en-attente">
+                    <i class="bx bx-time-five me-1"></i> En attente
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="validee">
+                    <i class="bx bx-check-circle me-1"></i> Validée
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger filter-btn" data-filter="refusee">
+                    <i class="bx bx-x-circle me-1"></i> Refusée
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-btn" data-filter="annulee">
+                    <i class="bx bx-block me-1"></i> Annulée
+                </button>
+            </div>
+
+            {# Grille des participants #}
+            <div class="row g-4" id="participantsGrid">
+
+                {% for participant in participants %}
+
+                    {# Normalisation du statut #}
+                    {% set statut = participant.statusInscription|default('')|trim|lower|replace({'_': ' ', '-': ' '}) %}
+
+                    {% if statut == 'en attente' %}
+                        {% set statutKey = 'en-attente' %}
+                        {% set badgeClass = 'bg-label-warning' %}
+                        {% set badgeIcon = 'bx-time-five' %}
+                    {% elseif statut in ['validée', 'validee'] %}
+                        {% set statutKey = 'validee' %}
+                        {% set badgeClass = 'bg-label-success' %}
+                        {% set badgeIcon = 'bx-check-circle' %}
+                    {% elseif statut in ['refusée', 'refusee'] %}
+                        {% set statutKey = 'refusee' %}
+                        {% set badgeClass = 'bg-label-danger' %}
+                        {% set badgeIcon = 'bx-x-circle' %}
+                    {% elseif statut in ['annulée', 'annulee'] %}
+                        {% set statutKey = 'annulee' %}
+                        {% set badgeClass = 'bg-label-secondary' %}
+                        {% set badgeIcon = 'bx-block' %}
+                    {% else %}
+                        {% set statutKey = 'inconnu' %}
+                        {% set badgeClass = 'bg-label-primary' %}
+                        {% set badgeIcon = 'bx-info-circle' %}
+                    {% endif %}
+
+                    {# Avatar : image locale ou avatar en ligne si vide #}
+                    {% set avatarUrl = participant.imageParticipant
+                        ? asset('images/participant/' ~ participant.imageParticipant)
+                        : 'https://ui-avatars.com/api/?name=' ~ participant.nomParticipant|url_encode ~ '&background=696cff&color=ffffff&size=128&bold=true' %}
+
+                    <div class="col-12 col-sm-6 col-lg-3 participant-item" data-status="{{ statutKey }}">
+
+                        <div class="card participant-card h-100 border-0 shadow-sm">
+
+                            {# Photo du participant #}
+                            <div class="card-body text-center pt-4">
+
+                                <div class="participant-avatar mx-auto mb-3">
+                                    <img
+                                        src="{{ avatarUrl }}"
+                                        alt="Photo de {{ participant.nomParticipant }}"
+                                        class="rounded-circle img-fluid"
+                                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ participant.nomParticipant|url_encode }}&background=696cff&color=ffffff&size=128&bold=true';">
+                                </div>
+
+                                {# Nom du participant #}
+                                <h5 class="fw-bold text-primary mb-1">
+                                    {{ participant.nomParticipant }}
+                                </h5>
+
+                                {# Statut avec couleur dynamique #}
+                                <span class="badge {{ badgeClass }} rounded-pill px-3 py-2">
+                                    <i class="bx {{ badgeIcon }} me-1"></i>
+                                    {{ participant.statusInscription }}
+                                </span>
+
+                                {# Description #}
+                                <p class="text-muted small mt-3 mb-3">
+                                    Participant inscrit à une formation
+                                    sur votre plateforme.
+                                </p>
+
+                                <hr>
+
+                                {# Informations #}
+                                <div class="text-start participant-info">
+
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="bx bx-envelope text-primary fs-5 me-2"></i>
+                                        <span class="small text-muted">
+                                            {{ participant.emailParticipant }}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="bx bx-phone text-primary fs-5 me-2"></i>
+                                        <span class="small text-muted">
+                                            (+264) {{ participant.telephonParticipant }}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="bx bx-book-open text-primary fs-5 me-2"></i>
+                                        <span class="small text-muted">
+                                            {{ participant.formation }}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex align-items-center">
+                                        <i class="bx bx-calendar text-primary fs-5 me-2"></i>
+                                        <span class="small text-muted">
+                                            {{participant.dateInscription|date('d/m/Y')}}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {# Actions #}
+                            <div class="card-footer bg-white border-0 p-3">
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    <a href="#"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                       title="Voir les détails">
+                                        <i class="bx bx-show"></i>
+                                    </a>
+
+                                    <a href="#"
+                                       class="btn btn-sm btn-outline-warning rounded-pill px-3"
+                                       title="Modifier">
+                                        <i class="bx bx-edit"></i>
+                                    </a>
+
+                                    <a href="#"
+                                       class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                       title="Supprimer">
+                                        <i class="bx bx-trash"></i>
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="col-12">
+                        <div class="alert alert-info mb-0">
+                            <i class="bx bx-info-circle me-2"></i>
+                            Aucun participant trouvé.
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {# Message affiché quand le filtre ne retourne aucun résultat #}
+            <div class="alert alert-warning mt-4 d-none" id="noParticipant">
+                <i class="bx bx-search-alt me-2"></i>
+                Aucun participant ne correspond à ce statut.
+            </div>
+
+        </div>
+    </div>
+
+{% endblock %}
+
+{% include 'components/pagecomponent/allfootlink.html.twig' %}
+
+<style>
+    .participant-card {
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .participant-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10) !important;
+    }
+
+    .participant-avatar {
+        width: 105px;
+        height: 105px;
+        padding: 4px;
+        border: 3px solid #696cff;
+        border-radius: 50%;
+    }
+
+    .participant-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .participant-info i {
+        min-width: 22px;
+    }
+
+    .participant-card .card-footer {
+        border-top: 1px solid #f0f0f0 !important;
+    }
+
+    .participant-card .btn {
+        transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+        color: #fff !important;
+    }
+
+    .participant-item {
+        transition: opacity 0.2s ease;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const participants = document.querySelectorAll('.participant-item');
+        const noParticipant = document.getElementById('noParticipant');
+
+        filterButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                const filter = this.dataset.filter;
+
+                filterButtons.forEach(function (btn) {
+                    btn.classList.remove('active');
+                });
+
+                this.classList.add('active');
+
+                let visibleCount = 0;
+
+                participants.forEach(function (participant) {
+                    const status = participant.dataset.status;
+                    const isVisible = filter === 'all' || status === filter;
+
+                    participant.classList.toggle('d-none', !isVisible);
+
+                    if (isVisible) {
+                        visibleCount++;
+                    }
+                });
+
+                if (noParticipant) {
+                    noParticipant.classList.toggle('d-none', visibleCount > 0);
+                }
+            });
+        });
+    });
+</script>

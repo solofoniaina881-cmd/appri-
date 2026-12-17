@@ -62,7 +62,7 @@ class Inscription
 
     #[Vich\UploadableField( 
         mapping: 'participant',
-        fileNameProperty: 'imageParticipant'
+        fileNameProperty: ''
     )]
     private ?File $imageFile = null;
 

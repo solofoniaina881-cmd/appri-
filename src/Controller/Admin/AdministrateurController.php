@@ -6,11 +6,13 @@ use App\Entity\Users;
 use App\Entity\Services;
 use App\Entity\Offre;
 use App\Entity\Formation;
+use App\Entity\Inscription;
 use App\Form\EditUserFormType;
 use App\Repository\UsersRepository;
 use App\Repository\ServicesRepository;
 use App\Repository\OffreRepository;
 use App\Repository\FormationRepository;
+use App\Repository\InscriptionRepository;
 use App\Form\ServiceFormType;
 use App\Form\OffreFormType;
 use App\Form\FormationFormType;
@@ -859,5 +861,24 @@ final class AdministrateurController extends AbstractController
 
         return $this->redirectToRoute('app_administrateur_formation');
     }
+
+
+    //========================================
+   // Liste des participant a la FORMATION
+  //==========================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/participant', name: 'app_administrateur_participant', methods: ['GET'])]
+    public function participant(InscriptionRepository $inscriptionRepository): Response
+    {
+        $participants = $inscriptionRepository->findBy(
+            [],
+            ['id' => 'DESC']
+        );
+
+        return $this->render('administrateur/participant/index.html.twig', [
+            'titrepage' => 'Liste des participants aux formations',
+            'participants' => $participants,
+        ]);
+    }  
 
 }
