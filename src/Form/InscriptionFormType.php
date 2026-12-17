@@ -15,6 +15,7 @@ use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class InscriptionFormType extends AbstractType
 {
@@ -47,7 +48,7 @@ class InscriptionFormType extends AbstractType
                     'placeholder' => 'exemple@gmail.com',
                 ],
             ])
-
+    
             ->add('telephonParticipant', TelType::class, [
                 'label' => 'Téléphone',
                 'attr' => [
@@ -55,6 +56,19 @@ class InscriptionFormType extends AbstractType
                     'placeholder' => 'Ex : 0340000000',
                 ],
             ])
+
+            // Image du participant
+        ->add('imageFile', VichImageType::class, [
+            'required' => false,
+            'label' => 'Photo du participant',
+            'allow_delete' => true,
+            'download_uri' => false,
+            'image_uri' => true,
+            'attr' => [
+                'class' => 'form-control',
+                'accept' => 'image/*',
+            ],
+        ])
 
             // Informations sur l'inscription
             ->add('dateInscription', DateTimeType::class, [
@@ -64,22 +78,22 @@ class InscriptionFormType extends AbstractType
                 'required' => false,
                 'attr' => [
                     'class' => 'form-control',
-                ],
+                ]
             ])
 
-            ->add('statusInscription', ChoiceType::class, [
-                'label' => 'Statut de l’inscription',
-                'choices' => [
-                    'En attente' => 'En attente',
-                    'Validée' => 'Validée',
-                    'Refusée' => 'Refusée',
-                    'Annulée' => 'Annulée',
-                ],
-                'placeholder' => 'Choisir un statut',
-                'attr' => [
-                    'class' => 'form-select',
-                ],
-            ])
+            // ->add('statusInscription', ChoiceType::class, [
+            //     'label' => 'Statut de l’inscription',
+            //     'choices' => [
+            //         'En attente' => 'En attente',
+            //         'Validée' => 'Validée',
+            //         'Refusée' => 'Refusée',
+            //         'Annulée' => 'Annulée',
+            //     ],
+            //     'placeholder' => 'Choisir un statut',
+            //     'attr' => [
+            //         'class' => 'form-select',
+            //     ],
+            // ])
 
             // Informations financières
             ->add('fraisFormation', MoneyType::class, [
@@ -90,11 +104,10 @@ class InscriptionFormType extends AbstractType
                     'class' => 'form-control',
                     'placeholder' => 'Montant total',
                 ],
-            ])
+            ]) 
 
             ->add('motantPayer', MoneyType::class, [
                 'label' => 'Montant payé',
-                'currency' => 'MGA',
                 'scale' => 2,
                 'required' => false,
                 'attr' => [
@@ -105,7 +118,6 @@ class InscriptionFormType extends AbstractType
 
             ->add('restePayer', MoneyType::class, [
                 'label' => 'Reste à payer',
-                'currency' => 'MGA',
                 'scale' => 2,
                 'required' => false,
                 'attr' => [

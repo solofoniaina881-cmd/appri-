@@ -246,7 +246,7 @@ public function inscription(
 
     // 11. Afficher le formulaire
     return $this->render('home/inscription.html.twig', [
-        'titrepage' => 'Inscription à une formation',
+        'titrepage' => 'Inscription à la formation',
         'form' => $form->createView(),
         'formation' => $formation,
     ]);

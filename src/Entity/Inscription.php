@@ -5,7 +5,11 @@ namespace App\Entity;
 use App\Repository\InscriptionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
+#[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: InscriptionRepository::class)]
 class Inscription
 {
@@ -52,6 +56,15 @@ class Inscription
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $observation = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imageParticipant = null;
+
+    #[Vich\UploadableField( 
+        mapping: 'participant',
+        fileNameProperty: 'imageParticipant'
+    )]
+    private ?File $imageFile = null;
 
     // Une inscription appartient à une seule formation.
     #[ORM\ManyToOne(
@@ -236,6 +249,35 @@ class Inscription
     }
 
 
+    public function getImageParticipant(): ?string
+    {
+        return $this->imageParticipant;
+    }
+
+    public function setImageParticipant(?string $imageParticipant): static
+    {
+        $this->imageParticipant = $imageParticipant;
+
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile instanceof UploadedFile) {
+            $this->updatedAt = new \DateTime();
+        }
+
+        return $this;
+    }
+
+
     /**
      * Calcule automatiquement le reste à payer
      * et actualise le statut du paiement.
@@ -272,7 +314,7 @@ class Inscription
             $this->setStatusPaiement('Payé');
         }
 
-        return $this;
+        return $this;   
     }
 
 }
