@@ -1,0 +1,609 @@
+{% include 'components/pagecomponent/allheadlink.html.twig' %}
+
+{% block body %}
+
+    {% include 'components/pagecomponent/navbaradmin.html.twig' %}
+    {% include 'components/pagecomponent/sidebaradmin.html.twig' %}
+
+    <div class="content-wrapper">
+
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h1 class="mb-0">
+                            <i class="fas fa-user-graduate mr-2 text-primary"></i>
+                            Détails du participant
+                        </h1>
+                        <small class="text-muted">
+                            Consultation complète de l’inscription et du paiement
+                        </small>
+                    </div>
+
+                    <a href="{{ path('app_administrateur_participant') }}"
+                       class="btn btn-outline-secondary btn-sm mt-2 mt-md-0">
+                        <i class="fas fa-arrow-left mr-1"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="container-fluid">
+
+                {# Messages flash #}
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }} alert-dismissible fade show">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {# Préparation des données #}
+                {% set nomComplet = (participant.prenomParticipant|default('') ~ ' ' ~ participant.nomParticipant|default(''))|trim %}
+
+                {% set avatarUrl = participant.imageParticipant
+                    ? asset('images/participant/' ~ participant.imageParticipant)
+                    : 'https://ui-avatars.com/api/?name=' ~ nomComplet|url_encode ~ '&background=3c8dbc&color=ffffff&size=160&bold=true' %}
+
+                {% set statutInscription = participant.statusInscription|default('')|trim|lower|replace({'_': ' ', '-': ' '}) %}
+
+                {% if statutInscription in ['validée', 'validee', 'acceptée', 'acceptee'] %}
+                    {% set inscriptionBadge = 'badge-success' %}
+                    {% set inscriptionIcon = 'fa-check-circle' %}
+                {% elseif statutInscription == 'en attente' %}
+                    {% set inscriptionBadge = 'badge-warning' %}
+                    {% set inscriptionIcon = 'fa-clock' %}
+                {% elseif statutInscription in ['refusée', 'refusee'] %}
+                    {% set inscriptionBadge = 'badge-danger' %}
+                    {% set inscriptionIcon = 'fa-times-circle' %}
+                {% elseif statutInscription in ['annulée', 'annulee'] %}
+                    {% set inscriptionBadge = 'badge-secondary' %}
+                    {% set inscriptionIcon = 'fa-ban' %}
+                {% else %}
+                    {% set inscriptionBadge = 'badge-info' %}
+                    {% set inscriptionIcon = 'fa-info-circle' %}
+                {% endif %}
+
+                {% set statutPaiement = participant.statusPaiement|default('En attente') %}
+                {% set statutPaiementLower = statutPaiement|trim|lower|replace({'_': ' ', '-': ' '}) %}
+
+                {% if statutPaiementLower in ['payé', 'paye', 'validé', 'valide', 'complet'] %}
+                    {% set paiementBadge = 'badge-success' %}
+                    {% set paiementIcon = 'fa-check-circle' %}
+                {% elseif statutPaiementLower in ['partiel', 'partiellement payé', 'partiellement paye'] %}
+                    {% set paiementBadge = 'badge-warning' %}
+                    {% set paiementIcon = 'fa-adjust' %}
+                {% elseif statutPaiementLower in ['refusé', 'refuse', 'annulé', 'annule'] %}
+                    {% set paiementBadge = 'badge-danger' %}
+                    {% set paiementIcon = 'fa-times-circle' %}
+                {% else %}
+                    {% set paiementBadge = 'badge-warning' %}
+                    {% set paiementIcon = 'fa-clock' %}
+                {% endif %}
+
+                {% set frais = participant.fraisFormation|default(0) %}
+                {% set paye = participant.motantPaye|default(0) %}
+                {% set reste = participant.restePayer is not null ? participant.restePayer : (frais - paye) %}
+
+                {% if reste < 0 %}
+                    {% set reste = 0 %}
+                {% endif %}
+
+                {% set pourcentage = frais > 0 ? ((paye / frais) * 100)|round : 0 %}
+
+                {% if pourcentage > 100 %}
+                    {% set pourcentage = 100 %}
+                {% elseif pourcentage < 0 %}
+                    {% set pourcentage = 0 %}
+                {% endif %}
+
+                {% if pourcentage >= 100 %}
+                    {% set progressClass = 'bg-success' %}
+                    {% set progressLabel = 'Paiement complet' %}
+                {% elseif pourcentage >= 50 %}
+                    {% set progressClass = 'bg-info' %}
+                    {% set progressLabel = 'Paiement partiel' %}
+                {% elseif pourcentage > 0 %}
+                    {% set progressClass = 'bg-warning' %}
+                    {% set progressLabel = 'Paiement commencé' %}
+                {% else %}
+                    {% set progressClass = 'bg-danger' %}
+                    {% set progressLabel = 'Aucun paiement' %}
+                {% endif %}
+
+                {# En-tête du participant #}
+                <div class="card border-0 shadow-sm mb-4 detail-hero">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row align-items-center">
+
+                            <div class="avatar-wrapper mb-3 mb-md-0">
+                                <img src="{{ avatarUrl }}"
+                                     alt="Photo de {{ nomComplet }}"
+                                     class="avatar-xl rounded-circle"
+                                     onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ nomComplet|url_encode }}&background=3c8dbc&color=ffffff&size=160&bold=true';">
+                            </div>
+
+                            <div class="ml-md-4 text-center text-md-left flex-grow-1">
+                                <h3 class="font-weight-bold mb-1">
+                                    {{ nomComplet ?: 'Participant sans nom' }}
+                                </h3>
+
+                                <div class="mb-2">
+                                    <span class="badge {{ inscriptionBadge }} badge-pill px-3 py-2">
+                                        <i class="fas {{ inscriptionIcon }} mr-1"></i>
+                                        {{ participant.statusInscription ?? 'Statut inconnu' }}
+                                    </span>
+
+                                    <span class="badge {{ paiementBadge }} badge-pill px-3 py-2 ml-1">
+                                        <i class="fas {{ paiementIcon }} mr-1"></i>
+                                        Paiement : {{ statutPaiement }}
+                                    </span>
+                                </div>
+
+                                <div class="text-muted small">
+                                    <i class="fas fa-envelope mr-1"></i>
+                                    {{ participant.emailParticipant ?? 'Email non renseigné' }}
+
+                                    <span class="mx-2">•</span>
+
+                                    <i class="fas fa-phone mr-1"></i>
+                                    {{ participant.telephonParticipant ?? 'Téléphone non renseigné' }}
+                                </div>
+                            </div>
+
+                            <div class="mt-3 mt-md-0">
+                                {% if participant.telephonParticipant %}
+                                    <a href="https://wa.me/{{ participant.telephonParticipant|replace({' ': '', '+': '', '-': ''}) }}"
+                                       target="_blank"
+                                       rel="noopener"
+                                       class="btn btn-success">
+                                        <i class="fab fa-whatsapp mr-1"></i>
+                                        WhatsApp
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+
+                    {# Identité #}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-outline card-info h-100 shadow-sm">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-user mr-2 text-info"></i>
+                                    Identité du participant
+                                </h3>
+                            </div>
+
+                            <div class="card-body">
+                                <dl class="row info-list mb-0">
+                                    <dt class="col-sm-4">Nom</dt>
+                                    <dd class="col-sm-8">{{ participant.nomParticipant ?? 'Non renseigné' }}</dd>
+
+                                    <dt class="col-sm-4">Prénom</dt>
+                                    <dd class="col-sm-8">{{ participant.prenomParticipant ?? 'Non renseigné' }}</dd>
+
+                                    <dt class="col-sm-4">Email</dt>
+                                    <dd class="col-sm-8">
+                                        {% if participant.emailParticipant %}
+                                            <a href="mailto:{{ participant.emailParticipant }}">
+                                                {{ participant.emailParticipant }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">Non renseigné</span>
+                                        {% endif %}
+                                    </dd>
+
+                                    <dt class="col-sm-4">Téléphone</dt>
+                                    <dd class="col-sm-8">
+                                        {{ participant.telephonParticipant ?? 'Non renseigné' }}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Formation #}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-outline card-success h-100 shadow-sm">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-graduation-cap mr-2 text-success"></i>
+                                    Formation choisie
+                                </h3>
+                            </div>
+
+                            <div class="card-body">
+                                <dl class="row info-list mb-3">
+                                    <dt class="col-sm-5">Formation</dt>
+                                    <dd class="col-sm-7">
+                                        {{ participant.formation ?? 'Non renseignée' }}
+                                    </dd>
+
+                                    <dt class="col-sm-5">Date d’inscription</dt>
+                                    <dd class="col-sm-7">
+                                        {{ participant.dateInscription
+                                            ? participant.dateInscription|date('d/m/Y à H:i')
+                                            : 'Non renseignée' }}
+                                    </dd>
+
+                                    <dt class="col-sm-5">Statut d’inscription</dt>
+                                    <dd class="col-sm-7">
+                                        <span class="badge {{ inscriptionBadge }} px-3 py-2 text-warning">
+                                            <i class="fas {{ inscriptionIcon }} mr-1"></i>
+                                            {{ participant.statusInscription ?? 'Non renseigné' }}
+                                        </span>
+                                    </dd>
+                                </dl>
+
+                                <div class="observation-box">
+                                    <strong>
+                                        <i class="fas fa-comment-dots mr-1 text-muted"></i>
+                                        Observation
+                                    </strong>
+                                    <p class="mb-0 mt-2 text-muted">
+                                        {{ participant.observation ?? 'Aucune observation.' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Paiement #}
+                    <div class="col-12 mb-4">
+                        <div class="card card-outline card-warning shadow-sm">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-money-bill-wave mr-2 text-warning"></i>
+                                    Informations de paiement
+                                </h3>
+
+                                <div class="card-tools">
+                                    <span class="badge {{ paiementBadge }} badge-pill px-3 py-2 text-primary">
+                                        <i class="fas {{ paiementIcon }} mr-1"></i>
+                                        {{ participant.statusPaiement }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row text-center mb-4">
+
+                                    <div class="col-md-4 mb-3 mb-md-0">
+                                        <div class="payment-box payment-box-primary">
+                                            <small>Frais de formation</small>
+                                            <h4 class="mb-0">
+                                                {{ frais|number_format(0, ',', ' ') }} Ar
+                                            </h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4 mb-3 mb-md-0">
+                                        <div class="payment-box payment-box-success">
+                                            <small>Montant payé</small>
+                                            <h4 class="mb-0">
+                                                {{ participant.motantPayer|number_format(0, ',', ' ') }} Ar
+                                            </h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="payment-box {{ reste > 0 ? 'payment-box-danger' : 'payment-box-success' }}">
+                                            <small>Reste à payer</small>
+                                            <h4 class="mb-0">
+                                                {{ reste|number_format(0, ',', ' ') }} Ar
+                                            </h4>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {# Progression du paiement améliorée #}
+                                <div class="payment-progress-box mb-4">
+
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="mb-0 font-weight-bold">
+                                                <i class="fas fa-chart-line mr-1 text-primary"></i>
+                                                Progression du paiement
+                                            </h6>
+                                            <small class="text-muted">{{ progressLabel }}</small>
+                                        </div>
+
+                                        <span class="badge {{ progressClass }} badge-pill px-3 py-2">
+                                            {{ pourcentage }} %
+                                        </span>
+                                    </div>
+
+                                    <div class="progress payment-progress">
+                                        <div class="progress-bar {{ progressClass }} progress-bar-striped progress-bar-animated"
+                                             role="progressbar"
+                                             style="width: {{ pourcentage }}%"
+                                             aria-valuenow="{{ pourcentage }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                            {% if pourcentage >= 15 %}
+                                                {{ pourcentage }} %
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mt-2 flex-wrap">
+                                        <small class="text-muted">
+                                            Montant payé :
+                                            <strong class="text-success">
+                                                {{ participant.motantPayer|number_format(0, ',', ' ') }} Ar
+                                            </strong>
+                                        </small>
+
+                                        <small class="text-muted">
+                                            Reste à payer :
+                                            <strong class="{{ reste > 0 ? 'text-danger' : 'text-success' }}">
+                                                {{ reste|number_format(0, ',', ' ') }} Ar
+                                            </strong>
+                                        </small>
+                                    </div>
+
+                                    {% if pourcentage >= 100 %}
+                                        <div class="alert alert-success py-2 px-3 mt-3 mb-0">
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                            Le paiement est complet. Aucun montant restant à payer.
+                                        </div>
+                                    {% elseif paye > 0 %}
+                                        <div class="alert alert-warning py-2 px-3 mt-3 mb-0">
+                                            <i class="fas fa-info-circle mr-1"></i>
+                                            Il reste encore
+                                            <strong>{{ reste|number_format(0, ',', ' ') }} Ar</strong>
+                                            à régler.
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-danger py-2 px-3 mt-3 mb-0">
+                                            <i class="fas fa-exclamation-circle mr-1"></i>
+                                            Aucun paiement enregistré pour le moment.
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+
+                                <dl class="row info-list mb-0">
+                                    <dt class="col-sm-3">Mode de paiement</dt>
+                                    <dd class="col-sm-3">{{ participant.modePaiement ?? 'Non renseigné' }}</dd>
+
+                                    <dt class="col-sm-3">Référence</dt>
+                                    <dd class="col-sm-3">{{ participant.referencePaiement ?? 'Aucune' }}</dd>
+                                </dl>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                {# Actions administrateur #}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+
+                            <div class="mb-2 mb-md-0">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-tools mr-1 text-muted"></i>
+                                    Actions administrateur
+                                </h5>
+                                <small class="text-muted">
+                                    Validez ou refusez cette inscription si nécessaire.
+                                </small>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center action-buttons">
+
+                                {% if statutInscription == 'en attente' %}
+
+                                    <form method="post"
+                                          action="{{ path('app_admin_participant_valider', {id: participant.id}) }}"
+                                          class="d-inline-block m-0">
+                                        <input type="hidden"
+                                               name="_token"
+                                               value="{{ csrf_token('valider' ~ participant.id) }}">
+
+                                        <button type="submit"
+                                                class="btn btn-success"
+                                                onclick="return confirm('Voulez-vous vraiment valider cette inscription ?')">
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                            Valider
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="{{ path('app_admin_participant_refuser', {id: participant.id}) }}"
+                                          class="d-inline-block m-0">
+                                        <input type="hidden"
+                                               name="_token"
+                                               value="{{ csrf_token('refuser' ~ participant.id) }}">
+
+                                        <button type="submit"
+                                                class="btn btn-danger"
+                                                onclick="return confirm('Voulez-vous vraiment refuser cette inscription ?')">
+                                            <i class="fas fa-times-circle mr-1"></i>
+                                            Refuser
+                                        </button>
+                                    </form>
+
+                                {% endif %}
+
+                                {% if participant.telephonParticipant %}
+                                    <a href="https://wa.me/{{ participant.telephonParticipant|replace({' ': '', '+': '', '-': ''}) }}"
+                                       target="_blank"
+                                       rel="noopener"
+                                       class="btn btn-success">
+                                        <i class="fab fa-whatsapp mr-1"></i>
+                                        Contacter
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+{% endblock %}
+
+<style>
+    .detail-hero {
+        border-radius: 16px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    }
+
+    .avatar-wrapper {
+        flex-shrink: 0;
+    }
+
+    .avatar-xl {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border: 4px solid #ffffff;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .info-list dt {
+        color: #6c757d;
+        font-weight: 600;
+        margin-bottom: .65rem;
+    }
+
+    .info-list dd {
+        margin-bottom: .65rem;
+        font-weight: 500;
+        color: #343a40;
+    }
+
+    .observation-box {
+        background: #f8f9fa;
+        border-left: 4px solid #17a2b8;
+        border-radius: 8px;
+        padding: 12px 15px;
+    }
+
+    .payment-box {
+        border-radius: 12px;
+        padding: 18px 12px;
+        border: 1px solid transparent;
+    }
+
+    .payment-box small {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .payment-box-primary {
+        background: #eef5ff;
+        border-color: #b8daff;
+        color: #004085;
+    }
+
+    .payment-box-success {
+        background: #eaf7ee;
+        border-color: #b7e4c7;
+        color: #155724;
+    }
+
+    .payment-box-danger {
+        background: #fff0f0;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+
+    .progress-sm {
+        height: 8px;
+        border-radius: 10px;
+        background: #e9ecef;
+    }
+
+    .progress-sm .progress-bar {
+        border-radius: 10px;
+    }
+
+    .payment-progress-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .payment-progress {
+        height: 14px;
+        border-radius: 20px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+
+    .payment-progress .progress-bar {
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 600;
+        line-height: 14px;
+        transition: width .6s ease;
+    }
+
+    .payment-progress .progress-bar.bg-danger {
+        min-width: 4px;
+    }
+
+    .card-outline {
+        border-radius: 12px;
+    }
+
+    .badge-pill {
+        font-size: .8rem;
+    }
+
+    .action-buttons {
+        gap: .75rem;
+    }
+
+    .action-buttons form {
+        margin: 0;
+    }
+
+    @media (max-width: 575.98px) {
+        .action-buttons {
+            width: 100%;
+        }
+
+        .action-buttons form,
+        .action-buttons .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .avatar-xl {
+            width: 95px;
+            height: 95px;
+        }
+
+        .detail-hero .card-body {
+            padding: 1.25rem !important;
+        }
+    }
+</style>

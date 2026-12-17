@@ -16,6 +16,7 @@ use App\Repository\InscriptionRepository;
 use App\Form\ServiceFormType;
 use App\Form\OffreFormType;
 use App\Form\FormationFormType;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -710,6 +711,7 @@ final class AdministrateurController extends AbstractController
         ]);
     }
 
+    //ADD NEW FORMATION
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/administrateur/formation/new', name: 'app_administrateur_formation_new')]
     public function newFormation(
@@ -879,6 +881,144 @@ final class AdministrateurController extends AbstractController
             'titrepage' => 'Liste des participants aux formations',
             'participants' => $participants,
         ]);
-    }  
+    }
+
+    //======================================
+   //Show et valider le status inscription
+  //========================================
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/administrateur/participant/{id}/show', name: 'app_administateur_participant_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function showParticipant(int $id, InscriptionRepository $participantRepository): Response
+    {
+        $participant = $participantRepository->find($id);
+        if (!$participant) {
+            throw $this->createNotFoundException(
+                'Le participant est introuvable.'
+            );
+        }
+        return $this->render('administrateur/participant/show.html.twig', [
+            'titrepage' => 'Details de participant',
+            'participant' => $participant
+        ]);
+
+    }
+
+    // ==============================================
+    // VALIDER L'INSCRIPTION D'UN PARTICIPANT
+    // ==============================================
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route(
+        '/administrateur/participant/{id}/valider',
+        name: 'app_admin_participant_valider',
+        requirements: ['id' => '\d+'],
+        methods: ['POST']
+    )]
+    public function validerParticipant(
+        #[MapEntity(id: 'id')] Inscription $participant,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+
+        // Vérification du jeton CSRF
+        if (!$this->isCsrfTokenValid(
+            'valider'.$participant->getId(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException(
+                'Jeton de sécurité invalide.'
+            );
+        }
+
+        // Vérifier si l'inscription est déjà acceptée
+        if ($participant->getStatusInscription() === 'Validée') {
+
+            $this->addFlash(
+                'info',
+                'Cette inscription est déjà validée.'
+            );
+
+            return $this->redirectToRoute(
+                'app_administateur_participant_show',
+                ['id' => $participant->getId()]
+            );
+        }
+
+        
+        // Vérifier si l'inscription a déjà été refusée
+        if ($participant->getStatusInscription() === 'Refusée') {
+
+            $this->addFlash(
+                'warning',
+                'Cette inscription a déjà été refusée.'
+            );
+
+            return $this->redirectToRoute(
+                'app_administateur_participant_show',
+                ['id' => $participant->getId()]
+            );
+        }
+
+
+        // Modifier le statut de l'inscription
+        $participant->setStatusInscription('Validée');
+
+        // Enregistrer les modifications
+        $entityManager->flush();
+
+        // Message de confirmation
+        $this->addFlash(
+            'success',
+            'L’inscription du participant a été validée avec succès.'
+        );
+
+        // Redirection vers les détails du participant
+        return $this->redirectToRoute(
+            'app_administateur_participant_show',
+            ['id' => $participant->getId()]
+        );
+    }
+
+
+     // ==========================================
+    // REFUSER UNE INSCRIPTION
+   // ==========================================
+
+    #[Route(
+        '/administrateur/participant/{id}/refuser',
+        name: 'app_admin_participant_refuser',
+        requirements: ['id' => '\d+'],
+        methods: ['POST']
+    )]
+    public function refuserParticipant(
+        InscriptionFormation $participant,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        if (!$this->isCsrfTokenValid(
+            'refuser'.$participant->getIdInscription(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException(
+                'Jeton de sécurité invalide.'
+            );
+        }
+
+        $participant->setStatutInscription('Refusée');
+
+        $entityManager->flush();
+
+        $this->addFlash(
+            'success',
+            'L’inscription a été refusée.'
+        );
+
+        return $this->redirectToRoute(
+            'app_administateur_participant_show',
+            ['id' => $participant->getIdInscription()]
+        );
+    }
+
+
 
 }
