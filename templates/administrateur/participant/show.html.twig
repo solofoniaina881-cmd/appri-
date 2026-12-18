@@ -6,43 +6,40 @@
     {% include 'components/pagecomponent/sidebaradmin.html.twig' %}
 
     <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
 
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
-                    <div>
-                        <h1 class="mb-0">
-                            <i class="fas fa-user-graduate mr-2 text-primary"></i>
-                            Détails du participant
-                        </h1>
-                        <small class="text-muted">
-                            Consultation complète de l’inscription et du paiement
-                        </small>
-                    </div>
+            {# En-tête de page #}
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">
+                        <span class="text-muted fw-light">Administration /</span>
+                        Détail de participants à la formation
+                    </h4>
+                    <p class="text-muted mb-0">
+                        Gestion des participants de votre plateforme.
+                    </p>
+                </div>
 
-                    <a href="{{ path('app_administrateur_participant') }}"
-                       class="btn btn-outline-secondary btn-sm mt-2 mt-md-0">
-                        <i class="fas fa-arrow-left mr-1"></i>
-                        Retour à la liste
+                <div class="mt-2 mt-md-0">
+                    <a class="btn btn-sm btn-secondary text-white" href="{{ path('app_administrateur_participant') }}">
+                        <i class="bx bx-arrow-back me-1"></i>
+                        Retour
                     </a>
                 </div>
             </div>
-        </section>
+
+        </div>
 
         <section class="content">
             <div class="container-fluid">
 
-                {# Messages flash #}
-                {% for type, messages in app.flashes %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ type }} alert-dismissible fade show">
-                            <i class="fas fa-info-circle mr-2"></i>
-                            {{ message }}
-                            <button type="button" class="close" data-dismiss="alert">
-                                <span>&times;</span>
-                            </button>
-                        </div>
-                    {% endfor %}
+                {# Messages Flash #}
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bx bx-check-circle me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
                 {% endfor %}
 
                 {# Préparation des données #}
@@ -89,20 +86,9 @@
                 {% endif %}
 
                 {% set frais = participant.fraisFormation|default(0) %}
-                {% set paye = participant.motantPaye|default(0) %}
-                {% set reste = participant.restePayer is not null ? participant.restePayer : (frais - paye) %}
-
-                {% if reste < 0 %}
-                    {% set reste = 0 %}
-                {% endif %}
-
-                {% set pourcentage = frais > 0 ? ((paye / frais) * 100)|round : 0 %}
-
-                {% if pourcentage > 100 %}
-                    {% set pourcentage = 100 %}
-                {% elseif pourcentage < 0 %}
-                    {% set pourcentage = 0 %}
-                {% endif %}
+                {% set paye = participant.motantPayer|default(0) %}
+                {% set reste = frais > 0 ? max(frais - paye, 0) : 0 %}
+                {% set pourcentage = frais > 0 ? min(100, max(0, (paye / frais) * 100)) : 0 %}
 
                 {% if pourcentage >= 100 %}
                     {% set progressClass = 'bg-success' %}
@@ -118,59 +104,73 @@
                     {% set progressLabel = 'Aucun paiement' %}
                 {% endif %}
 
-                {# En-tête du participant #}
+                {# En-tête du participant amélioré #}
                 <div class="card border-0 shadow-sm mb-4 detail-hero">
-                    <div class="card-body p-4">
+                    <div class="card-body p-4 p-lg-5">
+
                         <div class="d-flex flex-column flex-md-row align-items-center">
 
-                            <div class="avatar-wrapper mb-3 mb-md-0">
+                            <div class="avatar-wrapper mb-4 mb-md-0 flex-shrink-0">
                                 <img src="{{ avatarUrl }}"
                                      alt="Photo de {{ nomComplet }}"
                                      class="avatar-xl rounded-circle"
                                      onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ nomComplet|url_encode }}&background=3c8dbc&color=ffffff&size=160&bold=true';">
                             </div>
 
-                            <div class="ml-md-4 text-center text-md-left flex-grow-1">
-                                <h3 class="font-weight-bold mb-1">
-                                    {{ nomComplet ?: 'Participant sans nom' }}
-                                </h3>
+                            <div class="hero-content ml-md-4 text-center text-md-left flex-grow-1">
 
-                                <div class="mb-2">
-                                    <span class="badge {{ inscriptionBadge }} badge-pill px-3 py-2">
-                                        <i class="fas {{ inscriptionIcon }} mr-1"></i>
-                                        {{ participant.statusInscription ?? 'Statut inconnu' }}
-                                    </span>
+                                <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between">
 
-                                    <span class="badge {{ paiementBadge }} badge-pill px-3 py-2 ml-1">
-                                        <i class="fas {{ paiementIcon }} mr-1"></i>
-                                        Paiement : {{ statutPaiement }}
-                                    </span>
+                                    <div>
+                                        <h3 class="hero-name font-weight-bold mb-2">
+                                            {{ nomComplet ?: 'Participant sans nom' }}
+                                        </h3>
+
+                                        <div class="hero-badges mb-3">
+                                            <span class="badge {{ inscriptionBadge }} badge-pill px-3 py-2">
+                                                <i class="fas {{ inscriptionIcon }} mr-1"></i>
+                                                {{ participant.statusInscription ?? 'Statut inconnu' }}
+                                            </span>
+
+                                            <span class="badge {{ paiementBadge }} badge-pill px-3 py-2 ml-1">
+                                                <i class="fas {{ paiementIcon }} mr-1"></i>
+                                                Paiement : {{ statutPaiement }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="hero-actions mt-2 mt-md-0 ml-md-4">
+                                        {% if participant.telephonParticipant %}
+                                            <a href="https://wa.me/{{ participant.telephonParticipant|replace({' ': '', '+': '', '-': ''}) }}"
+                                               target="_blank"
+                                               rel="noopener"
+                                               class="btn btn-success btn-whatsapp">
+                                                <i class="fab fa-whatsapp mr-1"></i>
+                                                WhatsApp
+                                            </a>
+                                        {% endif %}
+                                    </div>
+
                                 </div>
 
-                                <div class="text-muted small">
-                                    <i class="fas fa-envelope mr-1"></i>
-                                    {{ participant.emailParticipant ?? 'Email non renseigné' }}
+                                <div class="hero-contact d-flex flex-column flex-sm-row flex-wrap justify-content-center justify-content-md-start">
 
-                                    <span class="mx-2">•</span>
+                                    <span class="hero-contact-item">
+                                        <i class="fas fa-envelope mr-2"></i>
+                                        {{ participant.emailParticipant ?? 'Email non renseigné' }}
+                                    </span>
 
-                                    <i class="fas fa-phone mr-1"></i>
-                                    {{ participant.telephonParticipant ?? 'Téléphone non renseigné' }}
+                                    <span class="hero-contact-item">
+                                        <i class="fas fa-phone mr-2"></i>
+                                        {{ participant.telephonParticipant ?? 'Téléphone non renseigné' }}
+                                    </span>
+
                                 </div>
-                            </div>
 
-                            <div class="mt-3 mt-md-0">
-                                {% if participant.telephonParticipant %}
-                                    <a href="https://wa.me/{{ participant.telephonParticipant|replace({' ': '', '+': '', '-': ''}) }}"
-                                       target="_blank"
-                                       rel="noopener"
-                                       class="btn btn-success">
-                                        <i class="fab fa-whatsapp mr-1"></i>
-                                        WhatsApp
-                                    </a>
-                                {% endif %}
                             </div>
 
                         </div>
+
                     </div>
                 </div>
 
@@ -240,7 +240,7 @@
 
                                     <dt class="col-sm-5">Statut d’inscription</dt>
                                     <dd class="col-sm-7">
-                                        <span class="badge {{ inscriptionBadge }} px-3 py-2 text-warning">
+                                        <span class="badge {{ inscriptionBadge }} px-3 py-2 text-primary">
                                             <i class="fas {{ inscriptionIcon }} mr-1"></i>
                                             {{ participant.statusInscription ?? 'Non renseigné' }}
                                         </span>
@@ -270,7 +270,7 @@
                                 </h3>
 
                                 <div class="card-tools">
-                                    <span class="badge {{ paiementBadge }} badge-pill px-3 py-2 text-primary">
+                                    <span class="badge {{ paiementBadge }} badge-pill px-3 py-2">
                                         <i class="fas {{ paiementIcon }} mr-1"></i>
                                         {{ participant.statusPaiement }}
                                     </span>
@@ -294,7 +294,7 @@
                                         <div class="payment-box payment-box-success">
                                             <small>Montant payé</small>
                                             <h4 class="mb-0">
-                                                {{ participant.motantPayer|number_format(0, ',', ' ') }} Ar
+                                                {{ paye|number_format(0, ',', ' ') }} Ar
                                             </h4>
                                         </div>
                                     </div>
@@ -311,7 +311,9 @@
                                 </div>
 
                                 {# Progression du paiement améliorée #}
-                                <div class="payment-progress-box mb-4">
+                                <div class="payment-progress-box mb-4"
+                                     data-frais-formation="{{ frais }}"
+                                     data-motant-payer="{{ paye }}">
 
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <div>
@@ -319,23 +321,23 @@
                                                 <i class="fas fa-chart-line mr-1 text-primary"></i>
                                                 Progression du paiement
                                             </h6>
-                                            <small class="text-muted">{{ progressLabel }}</small>
+                                            <small class="text-muted js-payment-label">{{ progressLabel }}</small>
                                         </div>
 
-                                        <span class="badge {{ progressClass }} badge-pill px-3 py-2">
-                                            {{ pourcentage }} %
+                                        <span class="badge {{ progressClass }} badge-pill px-3 py-2 js-payment-percentage">
+                                            {{ pourcentage|round }} %
                                         </span>
                                     </div>
 
                                     <div class="progress payment-progress">
-                                        <div class="progress-bar {{ progressClass }} progress-bar-striped progress-bar-animated"
+                                        <div class="progress-bar {{ progressClass }} progress-bar-striped progress-bar-animated js-payment-bar"
                                              role="progressbar"
                                              style="width: {{ pourcentage }}%"
                                              aria-valuenow="{{ pourcentage }}"
                                              aria-valuemin="0"
                                              aria-valuemax="100">
                                             {% if pourcentage >= 15 %}
-                                                {{ pourcentage }} %
+                                                {{ pourcentage|round }} %
                                             {% endif %}
                                         </div>
                                     </div>
@@ -343,37 +345,39 @@
                                     <div class="d-flex justify-content-between mt-2 flex-wrap">
                                         <small class="text-muted">
                                             Montant payé :
-                                            <strong class="text-success">
-                                                {{ participant.motantPayer|number_format(0, ',', ' ') }} Ar
+                                            <strong class="text-success js-payment-paid">
+                                                {{ paye|number_format(0, ',', ' ') }} Ar
                                             </strong>
                                         </small>
 
                                         <small class="text-muted">
                                             Reste à payer :
-                                            <strong class="{{ reste > 0 ? 'text-danger' : 'text-success' }}">
+                                            <strong class="{{ reste > 0 ? 'text-danger' : 'text-success' }} js-payment-remaining">
                                                 {{ reste|number_format(0, ',', ' ') }} Ar
                                             </strong>
                                         </small>
                                     </div>
 
-                                    {% if pourcentage >= 100 %}
-                                        <div class="alert alert-success py-2 px-3 mt-3 mb-0">
-                                            <i class="fas fa-check-circle mr-1"></i>
-                                            Le paiement est complet. Aucun montant restant à payer.
-                                        </div>
-                                    {% elseif paye > 0 %}
-                                        <div class="alert alert-warning py-2 px-3 mt-3 mb-0">
-                                            <i class="fas fa-info-circle mr-1"></i>
-                                            Il reste encore
-                                            <strong>{{ reste|number_format(0, ',', ' ') }} Ar</strong>
-                                            à régler.
-                                        </div>
-                                    {% else %}
-                                        <div class="alert alert-danger py-2 px-3 mt-3 mb-0">
-                                            <i class="fas fa-exclamation-circle mr-1"></i>
-                                            Aucun paiement enregistré pour le moment.
-                                        </div>
-                                    {% endif %}
+                                    <div class="js-payment-alert">
+                                        {% if pourcentage >= 100 %}
+                                            <div class="alert alert-success py-2 px-3 mt-3 mb-0">
+                                                <i class="fas fa-check-circle mr-1"></i>
+                                                Le paiement est complet. Aucun montant restant à payer.
+                                            </div>
+                                        {% elseif paye > 0 %}
+                                            <div class="alert alert-warning py-2 px-3 mt-3 mb-0">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                Il reste encore
+                                                <strong>{{ reste|number_format(0, ',', ' ') }} Ar</strong>
+                                                à régler.
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-danger py-2 px-3 mt-3 mb-0">
+                                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                                Aucun paiement enregistré pour le moment.
+                                            </div>
+                                        {% endif %}
+                                    </div>
 
                                 </div>
 
@@ -464,22 +468,200 @@
 
 {% endblock %}
 
+{% block javascript %}
+    <script>
+        function formatAriary(montant) {
+            const valeur = Math.round(Number(montant) || 0);
+            return valeur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+        }
+
+        function updatePaymentProgress(box) {
+            if (!box) return;
+
+            const fraisFormation = parseFloat(box.dataset.fraisFormation) || 0;
+            const montantPayer = parseFloat(box.dataset.motantPayer) || 0;
+
+            const reste = Math.max(fraisFormation - montantPayer, 0);
+            const pourcentage = fraisFormation > 0
+                ? Math.min(100, Math.max(0, (montantPayer / fraisFormation) * 100))
+                : 0;
+
+            const pourcentageAffiche = Math.round(pourcentage);
+
+            const bar = box.querySelector('.js-payment-bar');
+            const badge = box.querySelector('.js-payment-percentage');
+            const label = box.querySelector('.js-payment-label');
+            const paid = box.querySelector('.js-payment-paid');
+            const remaining = box.querySelector('.js-payment-remaining');
+            const alertBox = box.querySelector('.js-payment-alert');
+
+            let stateClass = 'bg-danger';
+            let stateLabel = 'Aucun paiement';
+
+            if (pourcentage >= 100) {
+                stateClass = 'bg-success';
+                stateLabel = 'Paiement complet';
+            } else if (pourcentage >= 50) {
+                stateClass = 'bg-info';
+                stateLabel = 'Paiement partiel';
+            } else if (montantPayer > 0) {
+                stateClass = 'bg-warning';
+                stateLabel = 'Paiement commencé';
+            }
+
+            if (bar) {
+                bar.style.width = pourcentage + '%';
+                bar.setAttribute('aria-valuenow', pourcentageAffiche);
+                bar.classList.remove('bg-success', 'bg-warning', 'bg-danger', 'bg-info');
+                bar.classList.add(stateClass);
+                bar.innerHTML = pourcentage >= 15 ? pourcentageAffiche + ' %' : '';
+            }
+
+            if (badge) {
+                badge.textContent = pourcentageAffiche + ' %';
+                badge.classList.remove('bg-success', 'bg-warning', 'bg-danger', 'bg-info');
+                badge.classList.add(stateClass);
+            }
+
+            if (label) {
+                label.textContent = stateLabel;
+            }
+
+            if (paid) {
+                paid.textContent = formatAriary(montantPayer);
+            }
+
+            if (remaining) {
+                remaining.textContent = formatAriary(reste);
+                remaining.classList.remove('text-danger', 'text-success');
+                remaining.classList.add(reste > 0 ? 'text-danger' : 'text-success');
+            }
+
+            if (alertBox) {
+                if (pourcentage >= 100) {
+                    alertBox.innerHTML = `
+                        <div class="alert alert-success py-2 px-3 mt-3 mb-0">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Le paiement est complet. Aucun montant restant à payer.
+                        </div>
+                    `;
+                } else if (montantPayer > 0) {
+                    alertBox.innerHTML = `
+                        <div class="alert alert-warning py-2 px-3 mt-3 mb-0">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Il reste encore
+                            <strong>${formatAriary(reste)}</strong>
+                            à régler.
+                        </div>
+                    `;
+                } else {
+                    alertBox.innerHTML = `
+                        <div class="alert alert-danger py-2 px-3 mt-3 mb-0">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            Aucun paiement enregistré pour le moment.
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.payment-progress-box').forEach(function (box) {
+                updatePaymentProgress(box);
+            });
+        });
+
+        window.updatePaymentProgress = updatePaymentProgress;
+    </script>
+{% endblock %}
+
 <style>
     .detail-hero {
+        position: relative;
+        overflow: hidden;
         border-radius: 16px;
-        background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+        background: linear-gradient(135deg, #12395f 0%, #1f5f8b 55%, #3c8dbc 100%);
     }
 
-    .avatar-wrapper {
+    .detail-hero::before {
+        content: "";
+        position: absolute;
+        top: -110px;
+        right: -80px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -130px;
+        left: -90px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .detail-hero .card-body {
+        position: relative;
+        z-index: 1;
+    }
+
+    .detail-hero .avatar-wrapper {
+        position: relative;
+        z-index: 2;
         flex-shrink: 0;
     }
 
+    .detail-hero .avatar-xl,
     .avatar-xl {
         width: 120px;
         height: 120px;
         object-fit: cover;
         border: 4px solid #ffffff;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .detail-hero .hero-name {
+        color: #ffffff;
+        font-size: 1.65rem;
+        letter-spacing: -0.02em;
+    }
+
+    .detail-hero .hero-badges .badge {
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .detail-hero .hero-contact {
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    .detail-hero .hero-contact-item {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.86rem;
+        backdrop-filter: blur(4px);
+    }
+
+    .detail-hero .hero-contact-item i {
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    .detail-hero .btn-whatsapp {
+        border: 0;
+        border-radius: 999px;
+        padding: 0.6rem 1.15rem;
+        font-weight: 600;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
 
     .info-list dt {
@@ -533,16 +715,6 @@
         color: #721c24;
     }
 
-    .progress-sm {
-        height: 8px;
-        border-radius: 10px;
-        background: #e9ecef;
-    }
-
-    .progress-sm .progress-bar {
-        border-radius: 10px;
-    }
-
     .payment-progress-box {
         background: #f8f9fa;
         border: 1px solid #e9ecef;
@@ -594,16 +766,26 @@
         .action-buttons .btn {
             width: 100%;
         }
+
+        .detail-hero .hero-contact-item {
+            width: 100%;
+            justify-content: center;
+        }
     }
 
     @media (max-width: 767.98px) {
-        .avatar-xl {
+        .avatar-xl,
+        .detail-hero .avatar-xl {
             width: 95px;
             height: 95px;
         }
 
         .detail-hero .card-body {
             padding: 1.25rem !important;
+        }
+
+        .detail-hero .hero-name {
+            font-size: 1.35rem;
         }
     }
 </style>

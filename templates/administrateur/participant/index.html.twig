@@ -31,14 +31,7 @@
                 </div>
             </div>
 
-            {# Messages Flash #}
-            {% for message in app.flashes('success') %}
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="bx bx-check-circle me-2"></i>
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            {% endfor %}
+
 
             {# Filtres par statut #}
             <div class="d-flex flex-wrap gap-2 mb-4" id="statusFilters">
